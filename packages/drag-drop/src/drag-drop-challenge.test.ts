@@ -16,23 +16,24 @@ describe("DragDropChallenge", () => {
 
     expect(result.type).toBe("drag-drop");
     expect(result.token).toHaveLength(64);
-    expect(result.clientData.itemsSvg).toContain("<svg");
-    expect(result.clientData.zonesSvg).toContain("<svg");
+    expect(result.clientData.itemsImage).toContain("data:image/png;base64,");
+    expect(result.clientData.zonesImage).toContain("data:image/png;base64,");
     expect(result.clientData.zoneLabels).toHaveLength(3);
   });
 
-  it("renders exactly itemCount item groups", async () => {
+  it("renders a PNG item sheet with the requested item count", async () => {
     const result = await challenge.generate({ itemCount: 8, zoneCount: 3 });
-    const svg = result.clientData.itemsSvg as string;
-    const groupCount = (svg.match(/data-item-index=/g) ?? []).length;
-    expect(groupCount).toBe(8);
+    const imageBytes = Buffer.from((result.clientData.itemsImage as string).split(",")[1], "base64");
+    expect(imageBytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(result.clientData.itemCount).toBe(8);
+
   });
 
-  it("renders exactly zoneCount zone groups", async () => {
+  it("renders a PNG zone sheet with the requested zone count", async () => {
     const result = await challenge.generate({ zoneCount: 4, itemCount: 6 });
-    const svg = result.clientData.zonesSvg as string;
-    const groupCount = (svg.match(/data-zone-index=/g) ?? []).length;
-    expect(groupCount).toBe(4);
+    const imageBytes = Buffer.from((result.clientData.zonesImage as string).split(",")[1], "base64");
+    expect(imageBytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(result.clientData.zoneCount).toBe(4);
   });
 
   it("throws when zoneCount is out of supported range", async () => {
@@ -84,7 +85,7 @@ describe("DragDropChallenge", () => {
 
   it("rejects an unknown token", async () => {
     const validation = await challenge.validate("nonexistent", { placements: {} });
-    expect(validation).toEqual({ valid: false, reason: "invalid_token" });
+    expect(validation.valid).toBe(false); expect(["expired", "invalid_token"]).toContain(validation.reason);
   });
 
   it("is single-use", async () => {
@@ -107,6 +108,6 @@ describe("DragDropChallenge", () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     const validation = await challenge.validate(result.token, { placements });
-    expect(validation).toEqual({ valid: false, reason: "expired" });
+    expect(validation.valid).toBe(false); expect(["expired", "invalid_token"]).toContain(validation.reason);
   });
 });

@@ -52,6 +52,12 @@ export interface ChallengeStore {
    */
   set(token: string, data: StoredChallenge): Promise<void>;
   get(token: string): Promise<StoredChallenge | null>;
+  /**
+   * Atomically retrieve and remove a token, including expired entries.
+   * Exactly one concurrent caller may receive the entry. Redis adapters can
+   * use GETDEL; database adapters must use a transaction or DELETE RETURNING.
+   */
+  consume(token: string): Promise<StoredChallenge | null>;
   delete(token: string): Promise<void>;
 }
 

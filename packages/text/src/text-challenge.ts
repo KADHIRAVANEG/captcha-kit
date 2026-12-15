@@ -1,4 +1,8 @@
+import { assertRange } from "@captcha-kit/core";
+import sharp from "sharp";
 import type { Challenge, ChallengePayload, ChallengeStore, ValidationResult } from "@captcha-kit/core";
+import { randomFloat, randomInt } from "@captcha-kit/core";
+
 import { generateToken, expiresAt, isExpired } from "@captcha-kit/core";
 
 export interface TextChallengeOptions {
@@ -13,7 +17,7 @@ export interface TextChallengeOptions {
   height?: number;
 }
 
-const DEFAULT_CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
+const DEFAULT_CHARSET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
 
 export class TextChallenge implements Challenge<string> {
   readonly type = "text";
@@ -30,6 +34,14 @@ export class TextChallenge implements Challenge<string> {
     const ttlMs = opts.ttlMs ?? 5 * 60 * 1000;
     const width = opts.width ?? 200;
     const height = opts.height ?? 70;
+
+    assertRange("ttlMs", ttlMs, 1, 86400000, true);
+    assertRange("length", length, 1, 64, true);
+    assertRange("width", width, 32, 2048, true);
+    assertRange("height", height, 32, 2048, true);
+    if (typeof charset !== "string" || charset.length === 0 || charset.length > 256 || ([...charset].some(ch => /\s/.test(ch) || ch.charCodeAt(0) < 32))) {
+      throw new RangeError("charset must contain 1–256 non-whitespace printable characters");
+    }
 
     const text = this.randomText(length, charset);
     const svg = this.renderSvg(text, width, height);
@@ -48,25 +60,33 @@ export class TextChallenge implements Challenge<string> {
       token,
       expiresAt: expiry,
       type: this.type,
-      clientData: { svg, width, height },
+      clientData: { image: "data:image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64"), width, height },
     };
   }
 
   async validate(token: string, answer: string): Promise<ValidationResult> {
-    const stored = await this.store.get(token);
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    const stored = await this.store.consume(token);
 
-    if (!stored || stored.type !== this.type) {
+    if (!stored) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    if (stored.type !== this.type) {
       return { valid: false, reason: "invalid_token" };
     }
 
     if (isExpired(stored.expiresAt)) {
-      await this.store.delete(token);
       return { valid: false, reason: "expired" };
+    }
+
+    if (!(typeof answer === "string" && answer.length <= 256)) {
+      return { valid: false, reason: "incorrect_answer" };
     }
 
     const submitted = answer.toLowerCase().trim();
     const correct = stored.answer === submitted;
-    await this.store.delete(token); // single-use
 
     return correct ? { valid: true } : { valid: false, reason: "incorrect_answer" };
   }
@@ -74,7 +94,7 @@ export class TextChallenge implements Challenge<string> {
   private randomText(length: number, charset: string): string {
     let out = "";
     for (let i = 0; i < length; i++) {
-      out += charset[Math.floor(Math.random() * charset.length)];
+      out += charset[randomInt(0, charset.length)];
     }
     return out;
   }
@@ -104,18 +124,18 @@ export class TextChallenge implements Challenge<string> {
       .join("");
 
     const noiseLines = Array.from({ length: 5 }, () => {
-      const x1 = Math.random() * width;
-      const y1 = Math.random() * height;
-      const x2 = Math.random() * width;
-      const y2 = Math.random() * height;
+      const x1 = randomFloat() * width;
+      const y1 = randomFloat() * height;
+      const x2 = randomFloat() * width;
+      const y2 = randomFloat() * height;
       return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(
         1
       )}" stroke="${this.randomMutedColor()}" stroke-width="1" opacity="0.5" />`;
     }).join("");
 
     const noiseDots = Array.from({ length: 40 }, () => {
-      const cx = Math.random() * width;
-      const cy = Math.random() * height;
+      const cx = randomFloat() * width;
+      const cy = randomFloat() * height;
       return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1" fill="${this.randomMutedColor()}" opacity="0.4" />`;
     }).join("");
 
@@ -123,13 +143,13 @@ export class TextChallenge implements Challenge<string> {
   }
 
   private jitter(range: number): number {
-    return (Math.random() - 0.5) * range;
+    return (randomFloat() - 0.5) * range;
   }
 
   private randomMutedColor(): string {
-    const r = 40 + Math.floor(Math.random() * 100);
-    const g = 40 + Math.floor(Math.random() * 100);
-    const b = 40 + Math.floor(Math.random() * 100);
+    const r = 40 + randomInt(0, 100);
+    const g = 40 + randomInt(0, 100);
+    const b = 40 + randomInt(0, 100);
     return `rgb(${r},${g},${b})`;
   }
 

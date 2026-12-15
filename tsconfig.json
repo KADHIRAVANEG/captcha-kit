@@ -1,12 +1,38 @@
 {
   "files": [],
   "references": [
-    { "path": "./packages/core" },
-    { "path": "./packages/image-select" },
-    { "path": "./packages/math" },
-    { "path": "./packages/odd-one-out" },
-    { "path": "./packages/rotate" },
-    { "path": "./packages/slider" },
-    { "path": "./packages/text" }
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/image-select"
+    },
+    {
+      "path": "./packages/math"
+    },
+    {
+      "path": "./packages/odd-one-out"
+    },
+    {
+      "path": "./packages/rotate"
+    },
+    {
+      "path": "./packages/slider"
+    },
+    {
+      "path": "./packages/text"
+    },
+    {
+      "path": "./packages/drag-drop"
+    },
+    {
+      "path": "./packages/behavioral"
+    },
+    {
+      "path": "./packages/browser"
+    },
+    {
+      "path": "./packages/redis"
+    }
   ]
 }

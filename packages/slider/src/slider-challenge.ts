@@ -1,4 +1,8 @@
+import { assertRange, isRecord } from "@captcha-kit/core";
+import sharp from "sharp";
 import type { Challenge, ChallengePayload, ChallengeStore, ValidationResult } from "@captcha-kit/core";
+import { randomFloat } from "@captcha-kit/core";
+
 import { generateToken, expiresAt, isExpired } from "@captcha-kit/core";
 
 export interface SliderChallengeOptions {
@@ -38,10 +42,16 @@ export class SliderChallenge implements Challenge<SliderAnswer> {
     const ttlMs = opts.ttlMs ?? 5 * 60 * 1000;
     const toleranceX = opts.toleranceX ?? 6;
 
+    assertRange("ttlMs", ttlMs, 1, 86400000, true);
+    assertRange("width", width, 32, 2048, true);
+    assertRange("height", height, 32, 2048, true);
+    assertRange("pieceSize", pieceSize, 8, Math.min(width / 3, height / 2), true);
+    assertRange("toleranceX", toleranceX, 0, pieceSize / 2);
+
     // Keep the target away from the very edges so the piece is fully visible
     const margin = pieceSize;
-    const targetX = margin + Math.random() * (width - 2 * margin);
-    const targetY = margin / 2 + Math.random() * (height - pieceSize - margin);
+    const targetX = margin + randomFloat() * (width - 2 * margin);
+    const targetY = margin / 2 + randomFloat() * (height - pieceSize - margin);
 
     const { backgroundSvg, pieceSvg } = this.renderPuzzle(width, height, pieceSize, targetX, targetY);
 
@@ -60,8 +70,9 @@ export class SliderChallenge implements Challenge<SliderAnswer> {
       expiresAt: expiry,
       type: this.type,
       clientData: {
-        backgroundSvg,
-        pieceSvg,
+        backgroundImage: "data:image/png;base64," + (await sharp(Buffer.from(backgroundSvg)).png().toBuffer()).toString("base64"),
+        pieceImage: "data:image/png;base64," + (await sharp(Buffer.from(pieceSvg)).png().toBuffer()).toString("base64"),
+
         width,
         height,
         pieceSize,
@@ -71,21 +82,29 @@ export class SliderChallenge implements Challenge<SliderAnswer> {
   }
 
   async validate(token: string, answer: SliderAnswer): Promise<ValidationResult> {
-    const stored = await this.store.get(token);
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    const stored = await this.store.consume(token);
 
-    if (!stored || stored.type !== this.type) {
+    if (!stored) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    if (stored.type !== this.type) {
       return { valid: false, reason: "invalid_token" };
     }
 
     if (isExpired(stored.expiresAt)) {
-      await this.store.delete(token);
       return { valid: false, reason: "expired" };
+    }
+
+    if (!(isRecord(answer) && typeof answer.x === "number" && Number.isFinite(answer.x))) {
+      return { valid: false, reason: "incorrect_answer" };
     }
 
     const target = stored.answer as { x: number; tolerance: number };
     const correct = Math.abs(target.x - answer.x) <= target.tolerance;
 
-    await this.store.delete(token); // single-use
 
     return correct ? { valid: true } : { valid: false, reason: "incorrect_answer" };
   }
@@ -150,6 +169,6 @@ export class SliderChallenge implements Challenge<SliderAnswer> {
   }
 
   private randomBackgroundGradientId(): string {
-    return `slider-grad-${Math.random().toString(36).slice(2, 10)}`;
+    return `slider-grad-${randomFloat().toString(36).slice(2, 10)}`;
   }
 }

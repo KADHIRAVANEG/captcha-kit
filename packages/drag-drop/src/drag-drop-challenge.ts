@@ -1,4 +1,8 @@
+import { assertRange, isRecord } from "@captcha-kit/core";
+import sharp from "sharp";
 import type { Challenge, ChallengePayload, ChallengeStore, ValidationResult } from "@captcha-kit/core";
+import { randomInt, shuffle } from "@captcha-kit/core";
+
 import { generateToken, expiresAt, isExpired } from "@captcha-kit/core";
 
 export interface DragDropOptions {
@@ -41,6 +45,11 @@ export class DragDropChallenge implements Challenge<DragDropAnswer> {
     const itemSize = opts.itemSize ?? DEFAULT_ITEM_SIZE;
     const ttlMs = opts.ttlMs ?? 5 * 60 * 1000;
 
+    assertRange("ttlMs", ttlMs, 1, 86400000, true);
+    assertRange("zoneCount", zoneCount, 2, CATEGORIES.length, true);
+    assertRange("itemCount", itemCount, zoneCount, 100, true);
+    assertRange("itemSize", itemSize, 16, 200, true);
+
     if (zoneCount < 2 || zoneCount > CATEGORIES.length) {
       throw new Error(`zoneCount must be between 2 and ${CATEGORIES.length}`);
     }
@@ -53,11 +62,11 @@ export class DragDropChallenge implements Challenge<DragDropAnswer> {
     // Ensure every zone gets at least one item, then fill the rest randomly.
     const itemCategories: CategoryName[] = [...zoneCategories];
     while (itemCategories.length < itemCount) {
-      itemCategories.push(zoneCategories[Math.floor(Math.random() * zoneCategories.length)]);
+      itemCategories.push(zoneCategories[randomInt(0, zoneCategories.length)]);
     }
-    this.shuffle(itemCategories);
+    shuffle(itemCategories);
 
-    const itemColors = itemCategories.map(() => COLORS[Math.floor(Math.random() * COLORS.length)]);
+    const itemColors = itemCategories.map(() => COLORS[randomInt(0, COLORS.length)]);
     const itemsSvg = this.renderItems(itemCategories, itemColors, itemSize);
     const zonesSvg = this.renderZones(zoneCategories, itemSize);
 
@@ -81,8 +90,9 @@ export class DragDropChallenge implements Challenge<DragDropAnswer> {
       expiresAt: expiry,
       type: this.type,
       clientData: {
-        itemsSvg,
-        zonesSvg,
+        itemsImage: "data:image/png;base64," + (await sharp(Buffer.from(itemsSvg)).png().toBuffer()).toString("base64"),
+        zonesImage: "data:image/png;base64," + (await sharp(Buffer.from(zonesSvg)).png().toBuffer()).toString("base64"),
+
         itemCount,
         zoneCount,
         itemSize,
@@ -92,15 +102,24 @@ export class DragDropChallenge implements Challenge<DragDropAnswer> {
   }
 
   async validate(token: string, answer: DragDropAnswer): Promise<ValidationResult> {
-    const stored = await this.store.get(token);
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    const stored = await this.store.consume(token);
 
-    if (!stored || stored.type !== this.type) {
+    if (!stored) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    if (stored.type !== this.type) {
       return { valid: false, reason: "invalid_token" };
     }
 
     if (isExpired(stored.expiresAt)) {
-      await this.store.delete(token);
       return { valid: false, reason: "expired" };
+    }
+
+    if (!(isRecord(answer) && isRecord(answer.placements) && Object.keys(answer.placements).length <= 100 && Object.entries(answer.placements).every(([key, value]) => /^(0|[1-9][0-9]*)$/.test(key) && typeof value === "number" && Number.isSafeInteger(value) && value >= 0))) {
+      return { valid: false, reason: "incorrect_answer" };
     }
 
     const correctPlacements = stored.answer as Record<number, number>;
@@ -111,7 +130,6 @@ export class DragDropChallenge implements Challenge<DragDropAnswer> {
       correctKeys.length === submittedKeys.length &&
       correctKeys.every((key) => answer.placements[Number(key)] === correctPlacements[Number(key)]);
 
-    await this.store.delete(token); // single-use
 
     return correct ? { valid: true } : { valid: false, reason: "incorrect_answer" };
   }
@@ -188,10 +206,5 @@ ${this.renderIcon(category, cx, cy, size * 0.22, "#ccc")}
     return points.join(", ");
   }
 
-  private shuffle<T>(arr: T[]): void {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-  }
+
 }

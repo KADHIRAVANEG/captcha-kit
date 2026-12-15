@@ -1,4 +1,8 @@
+import { assertRange, isRecord } from "@captcha-kit/core";
+import sharp from "sharp";
 import type { Challenge, ChallengePayload, ChallengeStore, ValidationResult } from "@captcha-kit/core";
+import { randomFloat } from "@captcha-kit/core";
+
 import { generateToken, expiresAt, isExpired } from "@captcha-kit/core";
 
 export interface RotateChallengeOptions {
@@ -34,6 +38,11 @@ export class RotateChallenge implements Challenge<RotateAnswer> {
     const toleranceDeg = opts.toleranceDeg ?? 8;
     const minOffsetDeg = opts.minOffsetDeg ?? 60;
 
+    assertRange("ttlMs", ttlMs, 1, 86400000, true);
+    assertRange("size", size, 32, 2048, true);
+    assertRange("toleranceDeg", toleranceDeg, 0, 30);
+    assertRange("minOffsetDeg", minOffsetDeg, 1, 180);
+
     // Pick a random initial rotation with at least minOffsetDeg of misalignment
     // from upright (0deg), in either direction.
     const initialRotation = this.randomOffsetRotation(minOffsetDeg);
@@ -56,20 +65,29 @@ export class RotateChallenge implements Challenge<RotateAnswer> {
       token,
       expiresAt: expiry,
       type: this.type,
-      clientData: { svg, size, initialRotation },
+      clientData: { image: "data:image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64"), size },
     };
   }
 
   async validate(token: string, answer: RotateAnswer): Promise<ValidationResult> {
-    const stored = await this.store.get(token);
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    const stored = await this.store.consume(token);
 
-    if (!stored || stored.type !== this.type) {
+    if (!stored) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    if (stored.type !== this.type) {
       return { valid: false, reason: "invalid_token" };
     }
 
     if (isExpired(stored.expiresAt)) {
-      await this.store.delete(token);
       return { valid: false, reason: "expired" };
+    }
+
+    if (!(isRecord(answer) && typeof answer.rotationDeg === "number" && Number.isFinite(answer.rotationDeg))) {
+      return { valid: false, reason: "incorrect_answer" };
     }
 
     const target = stored.answer as { requiredCorrection: number; tolerance: number };
@@ -78,7 +96,6 @@ export class RotateChallenge implements Challenge<RotateAnswer> {
     const diff = this.angularDistance(submitted, target.requiredCorrection);
     const correct = diff <= target.tolerance;
 
-    await this.store.delete(token); // single-use
 
     return correct ? { valid: true } : { valid: false, reason: "incorrect_answer" };
   }
@@ -92,8 +109,8 @@ export class RotateChallenge implements Challenge<RotateAnswer> {
   /** Random rotation in [0, 360) that is at least minOffsetDeg away from 0/360. */
   private randomOffsetRotation(minOffsetDeg: number): number {
     const span = 360 - minOffsetDeg * 2;
-    const magnitude = minOffsetDeg + Math.random() * span; // [minOffsetDeg, 360 - minOffsetDeg)
-    return Math.random() < 0.5 ? magnitude : 360 - magnitude;
+    const magnitude = minOffsetDeg + randomFloat() * span; // [minOffsetDeg, 360 - minOffsetDeg)
+    return randomFloat() < 0.5 ? magnitude : 360 - magnitude;
   }
 
   /**

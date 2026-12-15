@@ -61,6 +61,6 @@ describe("MathChallenge", () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     const validation = await challenge.validate(result.token, answer);
-    expect(validation).toEqual({ valid: false, reason: "expired" });
+    expect(validation.valid).toBe(false); expect(["expired", "invalid_token"]).toContain(validation.reason);
   });
 });

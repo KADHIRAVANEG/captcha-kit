@@ -11,14 +11,16 @@ captcha-kit is a security-adjacent project (bot/spam mitigation), so we take vul
 
 Once a stable v1.0 is released, this table will be updated with a formal support window.
 
+The current source targets the unreleased 0.2.0 release. See [upgrade notes](./docs/releases.md) for the atomic storage API change and supported runtimes.
+
 ## Reporting a Vulnerability
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
 Instead, report it privately using one of the following:
 
-- GitHub's [private vulnerability reporting](../../security/advisories/new) (preferred)
-- Email: security disclosures can be sent to the maintainer directly (see GitHub profile: [@KADHIRAVANEG](https://github.com/KADHIRAVANEG))
+- GitHub's [private vulnerability reporting](https://github.com/KADHIRAVANEG/captcha-kit/security/advisories/new) (preferred)
+- If private reporting is unavailable, use a private contact method listed by the maintainer on [@KADHIRAVANEG](https://github.com/KADHIRAVANEG).
 
 Please include:
 
@@ -45,6 +47,14 @@ Out of scope:
 - Vulnerabilities in third-party dependencies (report upstream, but let us know too)
 - Issues requiring physical access or a compromised client machine
 - Denial-of-service via brute-force alone (expected — rate-limiting is a mitigation, not a guarantee)
+
+## Integration responsibilities
+
+Challenge classes consume tokens atomically and validate answers on the server. Applications must apply rate limiting, bind tokens to the appropriate session/account/action, and authorize the protected operation. The demo implements session binding; the base storage contract does not add that binding automatically.
+
+Redis and other backend failures must fail verification rather than permit the protected action. Keep expected answers private, and use a fresh token after a submission. See [application integration](./docs/integration.md) and [the API reference](./docs/api.md).
+
+Simple arithmetic and generated shapes are programmatically solvable, and bot resistance has not been benchmarked. Reports should describe the concrete weakness and affected configuration; distinguish expected challenge solvability from answer disclosure, token replay, or bypass of validation.
 
 ## Design Principle
 

@@ -1,4 +1,8 @@
+import { assertRange, isRecord } from "@captcha-kit/core";
+import sharp from "sharp";
 import type { Challenge, ChallengePayload, ChallengeStore, ValidationResult } from "@captcha-kit/core";
+import { randomInt } from "@captcha-kit/core";
+
 import { generateToken, expiresAt, isExpired } from "@captcha-kit/core";
 
 export interface OddOneOutOptions {
@@ -40,11 +44,16 @@ export class OddOneOutChallenge implements Challenge<OddOneOutAnswer> {
     const ttlMs = opts.ttlMs ?? 5 * 60 * 1000;
     const variant = opts.variant ?? "color";
 
+    assertRange("ttlMs", ttlMs, 1, 86400000, true);
+    assertRange("itemCount", itemCount, 3, 100, true);
+    assertRange("cellSize", cellSize, 16, 200, true);
+    if (variant !== "color" && variant !== "shape") throw new RangeError("invalid variant");
+
     if (itemCount < 3) {
       throw new Error("OddOneOutChallenge requires itemCount >= 3");
     }
 
-    const oddIndex = Math.floor(Math.random() * itemCount);
+    const oddIndex = randomInt(0, itemCount);
     const { items, cols, rows, width, height } = this.buildGrid(itemCount, cellSize, oddIndex, variant);
     const svg = this.renderGrid(items, cols, rows, cellSize, width, height);
 
@@ -57,24 +66,32 @@ export class OddOneOutChallenge implements Challenge<OddOneOutAnswer> {
       token,
       expiresAt: expiry,
       type: this.type,
-      clientData: { svg, itemCount, cols, rows, cellSize, width, height },
+      clientData: { image: "data:image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64"), itemCount, cols, rows, cellSize, width, height },
     };
   }
 
   async validate(token: string, answer: OddOneOutAnswer): Promise<ValidationResult> {
-    const stored = await this.store.get(token);
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    const stored = await this.store.consume(token);
 
-    if (!stored || stored.type !== this.type) {
+    if (!stored) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    if (stored.type !== this.type) {
       return { valid: false, reason: "invalid_token" };
     }
 
     if (isExpired(stored.expiresAt)) {
-      await this.store.delete(token);
       return { valid: false, reason: "expired" };
     }
 
+    if (!(isRecord(answer) && Number.isSafeInteger(answer.index))) {
+      return { valid: false, reason: "incorrect_answer" };
+    }
+
     const correct = stored.answer === answer.index;
-    await this.store.delete(token); // single-use
 
     return correct ? { valid: true } : { valid: false, reason: "incorrect_answer" };
   }
@@ -90,18 +107,18 @@ export class OddOneOutChallenge implements Challenge<OddOneOutAnswer> {
     const width = cols * cellSize;
     const height = rows * cellSize;
 
-    const baseShape: ShapeName = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-    const baseColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+    const baseShape: ShapeName = SHAPES[randomInt(0, SHAPES.length)];
+    const baseColor = PALETTE[randomInt(0, PALETTE.length)];
 
     let oddShape: ShapeName = baseShape;
     let oddColor = baseColor;
 
     if (variant === "shape") {
       const others = SHAPES.filter((s) => s !== baseShape);
-      oddShape = others[Math.floor(Math.random() * others.length)];
+      oddShape = others[randomInt(0, others.length)];
     } else {
       const others = PALETTE.filter((c) => c !== baseColor);
-      oddColor = others[Math.floor(Math.random() * others.length)];
+      oddColor = others[randomInt(0, others.length)];
     }
 
     const items = Array.from({ length: itemCount }, (_, i) => ({

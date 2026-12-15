@@ -1,4 +1,8 @@
+import { assertRange, isRecord } from "@captcha-kit/core";
+import sharp from "sharp";
 import type { Challenge, ChallengePayload, ChallengeStore, ValidationResult } from "@captcha-kit/core";
+import { randomInt, shuffle } from "@captcha-kit/core";
+
 import { generateToken, expiresAt, isExpired } from "@captcha-kit/core";
 
 export interface ImageSelectOptions {
@@ -49,6 +53,12 @@ export class ImageSelectChallenge implements Challenge<ImageSelectAnswer> {
     const minMatches = opts.minMatches ?? 2;
     const maxMatches = opts.maxMatches ?? Math.max(minMatches, itemCount - 2);
 
+    assertRange("ttlMs", ttlMs, 1, 86400000, true);
+    assertRange("itemCount", itemCount, 4, 100, true);
+    assertRange("cellSize", cellSize, 16, 200, true);
+    assertRange("minMatches", minMatches, 1, itemCount - 1, true);
+    assertRange("maxMatches", maxMatches, minMatches, itemCount - 1, true);
+
     if (itemCount < 4) {
       throw new Error("ImageSelectChallenge requires itemCount >= 4");
     }
@@ -56,8 +66,8 @@ export class ImageSelectChallenge implements Challenge<ImageSelectAnswer> {
       throw new Error("minMatches/maxMatches out of range for itemCount");
     }
 
-    const targetCategory = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
-    const matchCount = minMatches + Math.floor(Math.random() * (maxMatches - minMatches + 1));
+    const targetCategory = CATEGORIES[randomInt(0, CATEGORIES.length)];
+    const matchCount = minMatches + randomInt(0, (maxMatches - minMatches + 1));
 
     const { categories, matchIndices } = this.assignCategories(itemCount, targetCategory, matchCount);
     const cols = Math.ceil(Math.sqrt(itemCount));
@@ -82,20 +92,29 @@ export class ImageSelectChallenge implements Challenge<ImageSelectAnswer> {
       token,
       expiresAt: expiry,
       type: this.type,
-      clientData: { svg, prompt: `Select all ${targetCategory}s`, itemCount, cols, rows, cellSize, width, height },
+      clientData: { image: "data:image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64"), prompt: `Select all ${targetCategory}s`, itemCount, cols, rows, cellSize, width, height },
     };
   }
 
   async validate(token: string, answer: ImageSelectAnswer): Promise<ValidationResult> {
-    const stored = await this.store.get(token);
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    const stored = await this.store.consume(token);
 
-    if (!stored || stored.type !== this.type) {
+    if (!stored) {
+      return { valid: false, reason: "invalid_token" };
+    }
+    if (stored.type !== this.type) {
       return { valid: false, reason: "invalid_token" };
     }
 
     if (isExpired(stored.expiresAt)) {
-      await this.store.delete(token);
       return { valid: false, reason: "expired" };
+    }
+
+    if (!(isRecord(answer) && Array.isArray(answer.indices) && answer.indices.length <= 100 && answer.indices.every((index: unknown) => typeof index === "number" && Number.isSafeInteger(index) && index >= 0))) {
+      return { valid: false, reason: "incorrect_answer" };
     }
 
     const correctIndices = stored.answer as number[];
@@ -103,7 +122,6 @@ export class ImageSelectChallenge implements Challenge<ImageSelectAnswer> {
     const correct =
       submitted.length === correctIndices.length && submitted.every((v, i) => v === correctIndices[i]);
 
-    await this.store.delete(token); // single-use
 
     return correct ? { valid: true } : { valid: false, reason: "incorrect_answer" };
   }
@@ -114,14 +132,14 @@ export class ImageSelectChallenge implements Challenge<ImageSelectAnswer> {
     matchCount: number
   ): { categories: CategoryName[]; matchIndices: number[] } {
     const indices = Array.from({ length: itemCount }, (_, i) => i);
-    this.shuffle(indices);
+    shuffle(indices);
     const matchIndices = indices.slice(0, matchCount);
     const matchSet = new Set(matchIndices);
 
     const distractorCategories = CATEGORIES.filter((c) => c !== targetCategory);
     const categories: CategoryName[] = Array.from({ length: itemCount }, (_, i) => {
       if (matchSet.has(i)) return targetCategory;
-      return distractorCategories[Math.floor(Math.random() * distractorCategories.length)];
+      return distractorCategories[randomInt(0, distractorCategories.length)];
     });
 
     return { categories, matchIndices };
@@ -141,7 +159,7 @@ export class ImageSelectChallenge implements Challenge<ImageSelectAnswer> {
         const cx = col * cellSize + cellSize / 2;
         const cy = row * cellSize + cellSize / 2;
         const r = cellSize * 0.3;
-        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        const color = COLORS[randomInt(0, COLORS.length)];
         return `<g data-index="${i}">${this.renderIcon(category, cx, cy, r, color)}</g>`;
       })
       .join("");
@@ -187,10 +205,5 @@ ${icons}
       fill="${color}" />`;
   }
 
-  private shuffle<T>(arr: T[]): void {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-  }
+
 }

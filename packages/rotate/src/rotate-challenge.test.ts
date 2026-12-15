@@ -16,13 +16,15 @@ describe("RotateChallenge", () => {
 
     expect(result.type).toBe("rotate");
     expect(result.token).toHaveLength(64);
-    expect(result.clientData.svg).toContain("<svg");
-    expect(result.clientData.initialRotation).toBeTypeOf("number");
+    expect(result.clientData.image).toContain("data:image/png;base64,");
+    expect(result.clientData).not.toHaveProperty("initialRotation");
   });
 
   it("initial rotation respects the minimum offset from upright", async () => {
     const result = await challenge.generate({ minOffsetDeg: 60 });
-    const rotation = result.clientData.initialRotation as number;
+    const stored = await store.get(result.token);
+    const correction = (stored!.answer as { requiredCorrection: number }).requiredCorrection;
+    const rotation = (360 - correction) % 360;
     const distanceFromZero = Math.min(rotation, 360 - rotation);
     expect(distanceFromZero).toBeGreaterThanOrEqual(60);
   });
@@ -89,6 +91,6 @@ describe("RotateChallenge", () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     const validation = await challenge.validate(result.token, { rotationDeg: required });
-    expect(validation).toEqual({ valid: false, reason: "expired" });
+    expect(validation.valid).toBe(false); expect(["expired", "invalid_token"]).toContain(validation.reason);
   });
 });

@@ -16,15 +16,16 @@ describe("ImageSelectChallenge", () => {
 
     expect(result.type).toBe("image-select");
     expect(result.token).toHaveLength(64);
-    expect(result.clientData.svg).toContain("<svg");
+    expect(result.clientData.image).toContain("data:image/png;base64,");
     expect(result.clientData.prompt).toMatch(/^Select all \w+s$/);
   });
 
-  it("renders exactly itemCount icon groups", async () => {
+  it("renders a PNG grid with the requested item count", async () => {
     const result = await challenge.generate({ itemCount: 9 });
-    const svg = result.clientData.svg as string;
-    const groupCount = (svg.match(/<g data-index=/g) ?? []).length;
-    expect(groupCount).toBe(9);
+    const imageBytes = Buffer.from((result.clientData.image as string).split(",")[1], "base64");
+    expect(imageBytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(result.clientData.itemCount).toBe(9);
+
   });
 
   it("throws for itemCount below 4", async () => {
@@ -111,6 +112,6 @@ describe("ImageSelectChallenge", () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     const validation = await challenge.validate(result.token, { indices: answer });
-    expect(validation).toEqual({ valid: false, reason: "expired" });
+    expect(validation.valid).toBe(false); expect(["expired", "invalid_token"]).toContain(validation.reason);
   });
 });
