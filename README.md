@@ -4,6 +4,8 @@ A modular, self-hosted CAPTCHA toolkit for Node.js. Seven server-side challenge 
 
 ## Documentation
 
+- [Project roadmap and completion gates](./roadmap.md)
+- [Actionable TODO checklist](./toso.md)
 - [Documentation index](./docs/README.md)
 - [Challenge API and answer formats](./docs/api.md)
 - [Integrate a protected action](./docs/integration.md)
