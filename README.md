@@ -2,6 +2,16 @@
 
 A modular, self-hosted CAPTCHA toolkit for Node.js. Seven server-side challenge modules, browser controls, and a Redis adapter are implemented. The project is in early development; 0.2.0 is prepared locally and has not been published.
 
+## Demo video
+
+Click the preview to watch the real, captioned demonstration.
+
+<p align="center">
+  <a href="docs/media/captcha-kit-demo.mp4">
+    <img src="docs/media/captcha-kit-demo.gif" alt="CAPTCHA protected form video preview" width="920">
+  </a>
+</p>
+
 ## Documentation
 
 - [Project roadmap and completion gates](./roadmap.md)
