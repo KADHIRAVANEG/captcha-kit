@@ -24,9 +24,9 @@ Priorities: **P0** establishes truthful scope and trustworthy checks; **P1** clo
 ## M0 — scope and CI baseline · P0
 
 - [x] **M0-01** Record toolkit-first scope, audience, supported environments, non-goals, and owners. **Done when:** the scope decision is reviewed and linked here.
-- [ ] **M0-02** Establish CI for the actual candidate through a PR to `main` or an intentional trigger change. **Done when:** required run links refer to the reviewed commit.
-- [ ] **M0-03** Enable Redis-backed HTTP coverage in CI and expose critical skips. **Done when:** the two-instance Redis HTTP case executes in a recorded run.
-- [ ] **M0-04** Record a fresh clean-install/build/test baseline, including a build with no existing output. **Done when:** commit, environment, results, and any exclusions are documented.
+- [x] **M0-02** Establish CI for the actual candidate through a PR to `main` or an intentional trigger change. **Done when:** required run links refer to the reviewed commit.
+- [x] **M0-03** Enable Redis-backed HTTP coverage in CI and expose critical skips. **Done when:** the two-instance Redis HTTP case executes in a recorded run.
+- [x] **M0-04** Record a fresh clean-install/build/test baseline, including a build with no existing output. **Done when:** commit, environment, results, and any exclusions are documented.
 
 ### M0 execution record
 
@@ -35,11 +35,11 @@ Owner: KADHIRAVANEG (maintainer); implementation/evidence: Codex. Independent hu
 | Task | Status | Evidence and remaining work |
 |---|---|---|
 | M0-01 | Done | [Scope decision](./docs/decisions/0001-toolkit-scope.md), reviewed for consistency with the roadmap and source declarations |
-| M0-02 | In progress | Enable Features pushes and record a successful GitHub run on the candidate |
-| M0-03 | In progress | Require Redis-backed HTTP coverage and validate structured reports with no skipped cases |
-| M0-04 | Ready | Fresh isolated install/build/test report after the CI change is committed |
+| M0-02 | Done | [Successful Node 22/24/26 candidate CI run](./docs/evidence/m0-baseline.md) on f0c2507 |
+| M0-03 | Done | [Strict Redis evidence](./docs/evidence/m0-baseline.md): 73 library + 6 HTTP cases passed with zero skips in all CI jobs |
+| M0-04 | Done | [Clean baseline report](./docs/evidence/m0-baseline.md): no initial dependencies/build output, full checks, browser tests, packaging |
 
-**M0 gate:** scope is explicit and the current candidate has trustworthy checks. Existing `Features` pushes alone are not covered by the current workflow.
+**M0 gate: passed for f0c2507.** Scope is recorded, Features pushes trigger CI, required Redis integration cases execute, and the isolated baseline is documented. See [the evidence and its limits](./docs/evidence/m0-baseline.md).
 
 ## M1 — usefulness and solver evidence · P0
 
@@ -143,4 +143,4 @@ These ideas are outside the 1.0 completion criteria. Add a separate proposal and
 
 Before marking the project complete, link the scope decision, current CI, solver report, manual accessibility report, pilot/operations report, package checksums, published installation evidence, and maintenance policy. Record any deliberately excluded functionality and remaining limitations.
 
-The first actionable step is **M0-01**. The full rationale and release scorecard are in [roadmap.md](./roadmap.md).
+The next actionable step is **M1-01**; M0 is complete for the recorded candidate. The full rationale and release scorecard are in [roadmap.md](./roadmap.md).

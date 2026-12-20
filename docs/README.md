@@ -4,6 +4,7 @@ Start with the [local demo](../examples/demo/README.md) to run all seven challen
 
 | Guide | What it covers |
 |---|---|
+| [M0 baseline evidence](./evidence/m0-baseline.md) | Tested commit, green CI, strict Redis coverage, clean checkout, and limitations |
 | [Scope decision](./decisions/0001-toolkit-scope.md) | Toolkit-first scope, supported boundaries, responsibilities, and non-goals |
 | [Roadmap](../roadmap.md) | Product scope, milestones, evidence, and 1.0 completion gates |
 | [TODO checklist](../toso.md) | Prioritized tasks and acceptance criteria |
