@@ -4,6 +4,7 @@ Start with the [local demo](../examples/demo/README.md) to run all seven challen
 
 | Guide | What it covers |
 |---|---|
+| [Scope decision](./decisions/0001-toolkit-scope.md) | Toolkit-first scope, supported boundaries, responsibilities, and non-goals |
 | [Roadmap](../roadmap.md) | Product scope, milestones, evidence, and 1.0 completion gates |
 | [TODO checklist](../toso.md) | Prioritized tasks and acceptance criteria |
 | [Challenge API](./api.md) | Generation, payloads, answer formats, options, storage, and validation results |

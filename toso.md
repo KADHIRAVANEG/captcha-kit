@@ -1,8 +1,8 @@
 # Project completion checklist
 
-Last updated: 2026-12-18. This file uses the requested name `toso.md` and serves as the project's TODO list.
+Last updated: 2026-12-20. This file uses the requested name `toso.md` and serves as the project's TODO list.
 
-Follow the phases, rationale, and exit gates in [roadmap.md](./roadmap.md). All tasks below are outstanding planning items, not claims that work has been completed. Existing capabilities are inventoried in the roadmap. Keep task IDs stable when copying them into GitHub issues.
+Follow the phases, rationale, and exit gates in [roadmap.md](./roadmap.md). Checked tasks have evidence linked below; unchecked tasks remain unfinished. Existing capabilities are inventoried in the roadmap. Keep task IDs stable when copying them into GitHub issues.
 
 ## How to work this list
 
@@ -23,10 +23,21 @@ Priorities: **P0** establishes truthful scope and trustworthy checks; **P1** clo
 
 ## M0 — scope and CI baseline · P0
 
-- [ ] **M0-01** Record toolkit-first scope, audience, supported environments, non-goals, and owners. **Done when:** the scope decision is reviewed and linked here.
+- [x] **M0-01** Record toolkit-first scope, audience, supported environments, non-goals, and owners. **Done when:** the scope decision is reviewed and linked here.
 - [ ] **M0-02** Establish CI for the actual candidate through a PR to `main` or an intentional trigger change. **Done when:** required run links refer to the reviewed commit.
 - [ ] **M0-03** Enable Redis-backed HTTP coverage in CI and expose critical skips. **Done when:** the two-instance Redis HTTP case executes in a recorded run.
 - [ ] **M0-04** Record a fresh clean-install/build/test baseline, including a build with no existing output. **Done when:** commit, environment, results, and any exclusions are documented.
+
+### M0 execution record
+
+Owner: KADHIRAVANEG (maintainer); implementation/evidence: Codex. Independent human review is not claimed.
+
+| Task | Status | Evidence and remaining work |
+|---|---|---|
+| M0-01 | Done | [Scope decision](./docs/decisions/0001-toolkit-scope.md), reviewed for consistency with the roadmap and source declarations |
+| M0-02 | In progress | Enable Features pushes and record a successful GitHub run on the candidate |
+| M0-03 | In progress | Require Redis-backed HTTP coverage and validate structured reports with no skipped cases |
+| M0-04 | Ready | Fresh isolated install/build/test report after the CI change is committed |
 
 **M0 gate:** scope is explicit and the current candidate has trustworthy checks. Existing `Features` pushes alone are not covered by the current workflow.
 

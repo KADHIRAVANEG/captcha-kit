@@ -21,7 +21,9 @@
     "test:install": "node scripts/test-install.mjs",
     "release:check": "node scripts/release-check.mjs",
     "release:pack": "npm run build && node scripts/release-pack.mjs",
-    "test:exports": "node scripts/smoke-packages.mjs"
+    "test:exports": "node scripts/smoke-packages.mjs",
+    "test:ci": "node scripts/ci-integration.mjs",
+    "test:ci-guards": "node --test tests/ci-reports.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

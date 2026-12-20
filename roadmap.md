@@ -49,7 +49,7 @@ The following capabilities exist in the inspected source. This is an implementat
 | CI | Node 22/24/26 matrix, Redis library tests, Chromium job | Current branch coverage and Redis-backed HTTP coverage |
 | Documentation | API, integration, browser, Redis, testing, release guides | Results, maintenance policy, and evidence-driven updates |
 
-Concrete gaps in the current files:
+Gaps observed at the original planning baseline (see [the live checklist](./toso.md) for current status):
 
 - [CI](./.github/workflows/ci.yml) triggers on pushes to `main` and pull requests targeting `main`; a push to `Features` alone does not run this workflow.
 - The HTTP test step lacks `REDIS_URL`, so its two-instance Redis case is skipped in CI.
@@ -199,7 +199,7 @@ Use the shared task IDs in issues and pull requests. Each task should record: ow
 
 Review weekly: close tasks with evidence, resolve or describe blockers, and choose the next smallest useful task. Update this roadmap when scope or gates change and explain why. Avoid hard deadlines until the work is estimated; meeting an arbitrary date is not a release criterion.
 
-The next work is M0-01 through M0-04, followed by the benchmark protocol and harness in M1. Do not start another challenge family before those decisions.
+The next work follows the live completion state in [toso.md](./toso.md), with M0 evidence preceding the benchmark protocol and harness in M1. Do not start another challenge family before those decisions.
 
 ## Related guides
 

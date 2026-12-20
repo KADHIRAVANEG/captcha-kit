@@ -16,6 +16,8 @@ npm run lint
 | `npm test` | Vitest tests under `packages/`; Redis tests are skipped unless `REDIS_URL` is set |
 | `npm run lint` | ESLint for library, demo, scripts, and tests |
 | `npm run test:demo` | HTTP endpoints, protected action, malformed requests, session binding, and replay; the two-instance Redis case needs `REDIS_URL` |
+| `npm run test:ci` | Runs library and HTTP suites with structured report validation; requires Redis and a current build; rejects skipped or missing Redis cases |
+| `npm run test:ci-guards` | Tests report validation and the missing-Redis guard |
 | `npm run test:redis` | Real Redis adapter and limiter tests; refuses to run without `REDIS_URL` |
 | `npm run test:browser` | Playwright keyboard flows, rejection/recovery, expiration, mobile overflow, and axe checks |
 | `npm run test:exports` | Pack and import public ESM/CommonJS exports; dependencies come from the checkout |
@@ -68,6 +70,17 @@ Automated checks do not establish universal accessibility. Record the operating 
 
 ## CI
 
-The workflow configures Node 22, 24, and 26 jobs with Redis 7. It builds packages and runs lint, library/Redis tests, HTTP tests, packed exports, clean installation, and a production dependency audit. Chromium tests run in the Node 24 job, with failure artifacts uploaded.
+The workflow runs on pushes to `main` and `Features`, pull requests targeting `main`, and manual dispatch. Node 22, 24, and 26 jobs use Redis 7 with a job-level `REDIS_URL`.
 
-The current HTTP step does not set `REDIS_URL`, so its two-instance Redis case is skipped there. Run that case locally with the command above or when performing `release:check`, which inherits the variable. The library Redis tests do run in each CI matrix job.
+After lint, report-guard tests, and a dependency-ordered build, `test:ci` runs the library and HTTP suites. It requires all reported tests to pass with zero skips, confirms at least the four real Redis library cases are present, and requires the two-instance Redis HTTP case. A green-looking report with skipped integration cases fails this gate.
+
+Structured results are written to `artifacts/test-results/vitest.json` and `artifacts/test-results/http.xml` and uploaded as a per-Node-version workflow artifact even when a later step fails. Empty, missing, malformed, failed, and skipped reports fail validation. The workflow also checks packed exports, clean installation, and the production dependency audit. Chromium tests run on Node 24; browser failure traces are uploaded.
+
+For the same integration gate locally:
+
+```bash
+npm run build
+REDIS_URL=redis://127.0.0.1:16379 npm run test:ci
+```
+
+Ordinary `npm test` and `test:demo` still permit a Redis-free development run and visibly skip Redis-specific cases. CI and `release:check` use the stricter gate instead.

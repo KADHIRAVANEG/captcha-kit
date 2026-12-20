@@ -25,7 +25,7 @@ npm run test:browser
 npm run release:pack
 ```
 
-`release:check` refuses to run without `REDIS_URL`, so Redis integration cannot be accidentally skipped. It runs lint, all unit/integration tests, builds, HTTP endpoint tests, packed-export tests, a clean install in a temporary project, and a production dependency audit.
+`release:check` refuses to run without `REDIS_URL`, so Redis integration cannot be accidentally skipped. It runs lint, report-validator tests, a dependency-ordered build, the strict library/HTTP integration gate, packed-export tests, a clean install in a temporary project, and a production dependency audit. Structured integration reports must show zero skipped cases and include the real Redis library and two-instance HTTP tests.
 
 The clean install uses only local tarballs for toolkit packages, with their declared external dependencies resolved by npm. It does not link the repository's node_modules. It verifies ESM and CommonJS imports, challenge generation/validation/replay rejection, browser CSS exports, and TypeScript declarations for both module systems.
 
