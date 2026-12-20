@@ -50,7 +50,7 @@ npm run test:browser
 
 On Linux machines missing browser system libraries, use `npx playwright install --with-deps chromium`. Installation may require system administrator access.
 
-Playwright starts the built demo at http://127.0.0.1:3100. Outside CI it can reuse a server already running there; stop an outdated server before testing changed code. The ordinary demo uses port 3000.
+Playwright starts the built demo at http://127.0.0.1:3100 with an explicit in-memory backend, even if the calling shell has `REDIS_URL` set. Real Redis is exercised by `test:ci`. Outside CI it can reuse a server already running there; stop an outdated server before testing changed code. The ordinary demo uses port 3000.
 
 To use an existing compatible Chromium browser:
 

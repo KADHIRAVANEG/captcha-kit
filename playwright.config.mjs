@@ -17,7 +17,9 @@ export default defineConfig({
   webServer: {
     command: "node examples/demo/server.mjs",
     url: "http://127.0.0.1:3100",
-    env: { PORT: "3100" },
+    // Browser fixtures exercise the in-memory demo; real Redis is covered by test:ci.
+    // Do not inherit a release-check REDIS_URL and require an unrelated signing secret.
+    env: { PORT: "3100", REDIS_URL: "" },
     reuseExistingServer: !process.env.CI,
   },
 });
