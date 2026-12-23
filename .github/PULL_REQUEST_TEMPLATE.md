@@ -21,14 +21,15 @@ Closes #
 - [ ] odd-one-out
 - [ ] drag-drop
 - [ ] behavioral
-- [ ] frontend
+- [ ] browser
+- [ ] redis
 - [ ] docs / examples
 
 ## Checklist
 - [ ] I followed the project's coding standards (TypeScript, ESLint, Prettier)
 - [ ] All validation logic is enforced server-side (never trust the frontend)
 - [ ] New/changed challenges implement token expiration
-- [ ] Tests added or updated, and all tests pass (`npm test`)
+- [ ] Tests added or updated; applicable checks from [the testing guide](../docs/testing.md) pass
 - [ ] Lint passes (`npm run lint`)
 - [ ] Documentation updated (README/docs) if needed
 - [ ] No secrets, keys, or credentials included in this PR

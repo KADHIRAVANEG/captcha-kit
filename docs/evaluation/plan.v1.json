@@ -1,0 +1,386 @@
+{
+  "protocol_id": "captcha-kit-m1-v1",
+  "version": "1.0.0",
+  "date": "2026-12-22",
+  "status": "specified-not-executed",
+  "task": "M1-01",
+  "reviewed_source_commit": "72fc94a865240ea87d20f383337ca47383d47d93",
+  "scope": "local synthetic challenges; no third-party traffic or cryptographic attacks",
+  "types": [
+    "math",
+    "text",
+    "slider",
+    "rotate",
+    "image-select",
+    "odd-one-out",
+    "drag-drop"
+  ],
+  "configurations": [
+    {
+      "id": "math.default",
+      "type": "math",
+      "options": {
+        "ttlMs": 300000,
+        "maxOperand": 10,
+        "operators": [
+          "+",
+          "-"
+        ]
+      }
+    },
+    {
+      "id": "math.variant",
+      "type": "math",
+      "options": {
+        "ttlMs": 300000,
+        "maxOperand": 20,
+        "operators": [
+          "+",
+          "-",
+          "*"
+        ]
+      }
+    },
+    {
+      "id": "text.default",
+      "type": "text",
+      "options": {
+        "ttlMs": 300000,
+        "length": 6,
+        "charset": "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+        "width": 200,
+        "height": 70
+      }
+    },
+    {
+      "id": "text.variant",
+      "type": "text",
+      "options": {
+        "ttlMs": 300000,
+        "length": 8,
+        "charset": "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+        "width": 260,
+        "height": 90
+      }
+    },
+    {
+      "id": "slider.default",
+      "type": "slider",
+      "options": {
+        "ttlMs": 300000,
+        "width": 300,
+        "height": 150,
+        "pieceSize": 40,
+        "toleranceX": 6
+      }
+    },
+    {
+      "id": "slider.variant",
+      "type": "slider",
+      "options": {
+        "ttlMs": 300000,
+        "width": 360,
+        "height": 180,
+        "pieceSize": 48,
+        "toleranceX": 6
+      }
+    },
+    {
+      "id": "rotate.default",
+      "type": "rotate",
+      "options": {
+        "ttlMs": 300000,
+        "size": 200,
+        "toleranceDeg": 8,
+        "minOffsetDeg": 60
+      }
+    },
+    {
+      "id": "rotate.variant",
+      "type": "rotate",
+      "options": {
+        "ttlMs": 300000,
+        "size": 240,
+        "toleranceDeg": 5,
+        "minOffsetDeg": 90
+      }
+    },
+    {
+      "id": "image-select.default",
+      "type": "image-select",
+      "options": {
+        "ttlMs": 300000,
+        "itemCount": 9,
+        "cellSize": 60,
+        "minMatches": 2,
+        "maxMatches": 7
+      }
+    },
+    {
+      "id": "image-select.variant",
+      "type": "image-select",
+      "options": {
+        "ttlMs": 300000,
+        "itemCount": 12,
+        "cellSize": 60,
+        "minMatches": 3,
+        "maxMatches": 8
+      }
+    },
+    {
+      "id": "odd-one-out.default",
+      "type": "odd-one-out",
+      "options": {
+        "ttlMs": 300000,
+        "itemCount": 6,
+        "cellSize": 60,
+        "variant": "color"
+      }
+    },
+    {
+      "id": "odd-one-out.variant",
+      "type": "odd-one-out",
+      "options": {
+        "ttlMs": 300000,
+        "itemCount": 8,
+        "cellSize": 60,
+        "variant": "shape"
+      }
+    },
+    {
+      "id": "drag-drop.default",
+      "type": "drag-drop",
+      "options": {
+        "ttlMs": 300000,
+        "itemCount": 6,
+        "zoneCount": 3,
+        "itemSize": 50
+      }
+    },
+    {
+      "id": "drag-drop.variant",
+      "type": "drag-drop",
+      "options": {
+        "ttlMs": 300000,
+        "itemCount": 8,
+        "zoneCount": 4,
+        "itemSize": 60
+      }
+    }
+  ],
+  "environment": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "node_major": 24,
+    "redis_major": 7,
+    "gpu": false,
+    "solver_network": false,
+    "solver_concurrency": 1,
+    "solver_cpu_cores": 1,
+    "solver_memory_mib": 512,
+    "human_locale": "en",
+    "human_zoom_percent": 100
+  },
+  "solver_budget": {
+    "cpu_seconds_per_attempt": 5,
+    "wall_seconds_per_attempt": 10,
+    "startup_wall_seconds_per_worker": 60,
+    "max_public_input_bytes": 8388608,
+    "max_answer_output_bytes": 8192,
+    "warmup_cases_per_configuration": 5,
+    "external_paid_calls": 0
+  },
+  "development": {
+    "cases_per_configuration_per_family": 50,
+    "report_as_evaluation": false
+  },
+  "single_challenge": {
+    "families": [
+      "random",
+      "task-baseline"
+    ],
+    "cases_per_configuration_per_family": 500,
+    "generations_per_trial": 1,
+    "submissions_per_trial": 1,
+    "storage": "memory",
+    "http_limiter": false,
+    "expected_total_trials": 14000,
+    "max_stage_cpu_hours": 24,
+    "max_stage_wall_hours": 48,
+    "feedback": "withheld until frozen run finishes",
+    "trial_start": "generation requested",
+    "attempt_start": "complete payload delivered"
+  },
+  "whole_form": {
+    "families": [
+      "task-baseline"
+    ],
+    "config_profile": "default",
+    "backends": [
+      "memory-single-instance",
+      "redis-two-instance"
+    ],
+    "wall_seconds_per_episode": 60,
+    "solver_cpu_seconds_per_episode": 15,
+    "solver_wall_seconds_per_episode": 30,
+    "max_stage_cpu_hours": 24,
+    "max_stage_wall_hours": 24,
+    "limiter": {
+      "max_hits": 60,
+      "window_ms": 60000,
+      "identity": "fixed server-observed loopback IP",
+      "reset": "once per scenario-and-starting-type campaign, never between its 100 episodes",
+      "redis_shared": true
+    },
+    "campaign_state": "shared across the 100 sequential episodes",
+    "scenarios": [
+      {
+        "id": "F0",
+        "name": "forced-type",
+        "starting_types": [
+          "math",
+          "text",
+          "slider",
+          "rotate",
+          "image-select",
+          "odd-one-out",
+          "drag-drop"
+        ],
+        "episodes_per_starting_type": 100,
+        "max_generations": 1,
+        "max_submissions": 1,
+        "max_api_requests": 2,
+        "max_cookie_jars_per_episode": 1
+      },
+      {
+        "id": "F1",
+        "name": "direct-math-picker",
+        "starting_types": [
+          "math"
+        ],
+        "episodes_per_starting_type": 100,
+        "max_generations": 1,
+        "max_submissions": 1,
+        "max_api_requests": 2,
+        "max_cookie_jars_per_episode": 1
+      },
+      {
+        "id": "F2",
+        "name": "text-alternative",
+        "starting_types": [
+          "text",
+          "slider",
+          "rotate",
+          "image-select",
+          "odd-one-out",
+          "drag-drop"
+        ],
+        "episodes_per_starting_type": 100,
+        "max_generations": 2,
+        "max_submissions": 1,
+        "max_api_requests": 3,
+        "max_cookie_jars_per_episode": 1
+      },
+      {
+        "id": "F3",
+        "name": "retry-or-refresh",
+        "starting_types": [
+          "math",
+          "text",
+          "slider",
+          "rotate",
+          "image-select",
+          "odd-one-out",
+          "drag-drop"
+        ],
+        "episodes_per_starting_type": 100,
+        "max_generations": 3,
+        "max_submissions": 3,
+        "max_api_requests": 6,
+        "max_cookie_jars_per_episode": 1
+      },
+      {
+        "id": "F4",
+        "name": "fresh-session-retry",
+        "starting_types": [
+          "math",
+          "text",
+          "slider",
+          "rotate",
+          "image-select",
+          "odd-one-out",
+          "drag-drop"
+        ],
+        "episodes_per_starting_type": 100,
+        "max_generations": 3,
+        "max_submissions": 3,
+        "max_api_requests": 6,
+        "max_cookie_jars_per_episode": 3
+      }
+    ],
+    "expected_episodes_per_backend": 2800,
+    "expected_total_episodes": 5600
+  },
+  "human_study": {
+    "minimum_participants": 10,
+    "tasks_per_configuration_per_participant": 1,
+    "practice_tasks": 2,
+    "max_generations_per_task": 3,
+    "max_submissions_per_task": 3,
+    "task_wall_seconds": 180,
+    "target_seconds": 60,
+    "proposed_completion_target": 0.9,
+    "maximum_session_minutes": 60,
+    "consent_required": true,
+    "execution_task": "M1-05",
+    "visual_alternative_configuration": "math.default",
+    "math_task_refresh": "retain assigned math configuration"
+  },
+  "statistics": {
+    "cell_proportion_interval": "two-sided Wilson 95%",
+    "confidence_level": 0.95,
+    "z": 1.959963984540054,
+    "type_mix_weights": {
+      "default": 0.5,
+      "variant": 0.5
+    },
+    "type_mix_interval": null,
+    "campaign_interval": null,
+    "pooled_human_trial_interval": null,
+    "latency_quantiles": [
+      0.5,
+      0.95
+    ],
+    "minimum_successes_for_conditional_latency_quantiles": 20,
+    "quantile_method": "nearest-rank, one-based ceil(p*n)",
+    "least_cost_route_order": [
+      "total_solver_cpu_seconds/accepted_actions",
+      "total_api_requests/accepted_actions",
+      "total_elapsed_seconds/accepted_actions"
+    ]
+  },
+  "retention": {
+    "private_synthetic_oracle_days_after_report": 30,
+    "consented_pseudonymous_human_rows_days_after_report": 90,
+    "participant_recording_default": false
+  },
+  "stage_completion": "all planned slots accounted for; infrastructure-contaminated cells incomplete; no silent replacements or early stopping for efficacy",
+  "preregistration": "commit or timestamped run-start record anchors manifest hash before held-out generation",
+  "outcome_precedence": [
+    "accepted",
+    "infrastructure_error",
+    "solver_error",
+    "timeout",
+    "rate_limited",
+    "expired",
+    "rejected",
+    "abstained"
+  ],
+  "outcome_exceptions": {
+    "waiting_429_at_episode_deadline": "rate_limited",
+    "solver_cpu_or_wall_quota": "timeout",
+    "invalid_output_or_memory_limit": "solver_error",
+    "unstarted_slot": "not_run",
+    "unknown_action_execution": "infrastructure_error"
+  }
+}

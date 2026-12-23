@@ -1,0 +1,71 @@
+name: CI
+on:
+  push:
+    branches: ["main", "Features"]
+  workflow_dispatch:
+  pull_request:
+    branches: ["main"]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ["22", "24", "26"]
+    env:
+      REDIS_URL: redis://127.0.0.1:6379
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:ci-guards
+      - run: npm run build
+      - run: npm run test:ci
+      - run: node scripts/smoke-packages.mjs
+      - run: npm run test:install
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx playwright install --with-deps chromium
+        if: matrix.node == '24'
+      - run: npm run test:browser
+        if: matrix.node == '24'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-evidence-node-${{ matrix.node }}
+          path: artifacts/test-results/
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.node == '24'
+        with:
+          name: browser-failures
+          path: test-results/
+  benchmark-harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: docker pull node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+      - run: docker pull redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+      - run: npm run test:bench
+      - run: npm run bench:smoke -- --out artifacts/benchmarks/ci-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-harness-evidence
+          path: artifacts/benchmarks/ci-smoke/

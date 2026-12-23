@@ -1,0 +1,28 @@
+.ck-widget { box-sizing: border-box; margin: 1.5rem 0; padding: 1.25rem; border: 2px solid #c8d9e7; border-radius: .6rem; min-width: 0; color: #173552; background: #f3f8fc; font: inherit; }
+.ck-widget * { box-sizing: border-box; }
+.ck-widget legend { padding: 0 .5rem; font-weight: 700; }
+.ck-controls { display: grid; gap: .75rem; }
+.ck-controls p { margin: 0; line-height: 1.6; }
+.ck-widget input[type="text"], .ck-widget select { width: 100%; font: inherit; padding: .7rem; border: 1px solid #526f86; border-radius: .25rem; color: #173552; background: white; min-height: 44px; }
+.ck-widget input[type="range"] { width: 100%; min-height: 44px; accent-color: #006d70; }
+.ck-widget label { font-weight: 600; }
+.ck-widget :focus-visible { outline: 3px solid #234fd4; outline-offset: 3px; }
+.ck-image { display: block; max-width: 100%; height: auto; }
+.ck-rotate { margin: 0 auto; max-width: 180px; }
+.ck-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.ck-actions button { min-height: 44px; padding: .6rem .8rem; font: inherit; color: #173552; border: 1px solid #526f86; border-radius: .25rem; background: white; cursor: pointer; }
+.ck-widget [role="status"] { margin: 1rem 0 0; line-height: 1.5; }
+.ck-widget [disabled] { opacity: .6; cursor: not-allowed; }
+.ck-puzzle { position: relative; width: 100%; max-width: 400px; overflow: hidden; }
+.ck-puzzle > .ck-image { width: 100%; }
+.ck-piece { position: absolute; height: auto; }
+.ck-grid { display: grid; gap: .5rem; max-width: 400px; }
+.ck-tile { position: relative; display: grid; border: 2px solid #b4c8d9; border-radius: .25rem; padding: .25rem; background: white; cursor: pointer; min-width: 44px; min-height: 44px; }
+.ck-tile:has(:checked) { border: 3px solid #006d70; padding: calc(.25rem - 1px); }
+.ck-tile input { width: 20px; height: 20px; accent-color: #006d70; margin: .1rem; z-index: 1; }
+.ck-crop { display: block; width: 100%; aspect-ratio: 1; background-repeat: no-repeat; }
+.ck-placements { display: grid; gap: .75rem; }
+.ck-placements > div { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: center; }
+.ck-placements select { grid-column: 1 / -1; }
+.ck-item { background-repeat: no-repeat; display: inline-block; }
+@media (forced-colors: active) { .ck-tile:has(:checked) { outline: 3px solid Highlight; } }

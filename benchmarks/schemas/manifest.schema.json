@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": ["smoke", "evaluation"]
+    },
+    "createdAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceCommit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceDirty": {
+      "type": "boolean"
+    },
+    "sourceDiffHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lockHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protocolId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protocolHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protocolVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtimeHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bundleHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hostNode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hostPlatform": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cpuModel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "memoryBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "isolation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schedule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "enum": [
+              "single",
+              "whole"
+            ]
+          },
+          "configuration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scenario": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "backend": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "stage",
+          "configuration",
+          "scenario",
+          "backend",
+          "index"
+        ]
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpuSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wallSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "memoryMiB": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxInputBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxOutputBytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "cpuSeconds",
+        "wallSeconds",
+        "memoryMiB",
+        "maxInputBytes",
+        "maxOutputBytes"
+      ]
+    },
+    "stageCaps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "singleCpuSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "singleWallSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wholeCpuSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wholeWallSeconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "singleCpuSeconds",
+        "singleWallSeconds",
+        "wholeCpuSeconds",
+        "wholeWallSeconds"
+      ]
+    },
+    "harnessHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "solverFamily": {
+      "type": "string",
+      "minLength": 1
+    },
+    "solverVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "redisImage": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "runId",
+    "mode",
+    "createdAt",
+    "sourceCommit",
+    "sourceDirty",
+    "sourceDiffHash",
+    "lockHash",
+    "protocolId",
+    "protocolHash",
+    "protocolVersion",
+    "image",
+    "runtimeHash",
+    "bundleHash",
+    "hostNode",
+    "hostPlatform",
+    "cpuModel",
+    "memoryBytes",
+    "seed",
+    "isolation",
+    "schedule",
+    "limits",
+    "stageCaps",
+    "harnessHash",
+    "solverFamily",
+    "solverVersion",
+    "redisImage"
+  ]
+}

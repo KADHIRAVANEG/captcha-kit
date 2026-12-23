@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": ["smoke", "evaluation"]
+    },
+    "protocolComplete": {
+      "type": "boolean"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "planned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "started": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "finalized": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeout": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "solver_error": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "abstained": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_limited": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expired": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "infrastructure_error": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_run": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "accepted",
+        "rejected",
+        "timeout",
+        "solver_error",
+        "abstained",
+        "rate_limited",
+        "expired",
+        "infrastructure_error",
+        "not_run"
+      ]
+    },
+    "manifestHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eventsHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stageCpuSeconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "stageWallSeconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "accountingComplete": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "runId",
+    "mode",
+    "protocolComplete",
+    "complete",
+    "planned",
+    "started",
+    "attempted",
+    "finalized",
+    "counts",
+    "manifestHash",
+    "eventsHash",
+    "stageCpuSeconds",
+    "stageWallSeconds",
+    "accountingComplete"
+  ]
+}

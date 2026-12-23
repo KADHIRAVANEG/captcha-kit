@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>captcha-kit — try a protected form</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/widget.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#message">Skip to the form</a>
+  <header><a href="/"><span class="mark" aria-hidden="true"></span>captcha-kit</a><span>Local playground</span></header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">A small check.<br>A protected form.</h1>
+      <p>Try a challenge, then send a message. Your answer is checked on the server before the message is accepted.</p>
+      <div class="note">
+        <h2>Make it work for you</h2>
+        <p>Every control works with a keyboard. If an image is difficult to use, choose <strong>Use a text-based question</strong> for a screen-reader-friendly arithmetic question.</p>
+      </div>
+      <p class="fine-print">This is a demonstration. Messages are neither saved nor delivered. Simple challenges can be solved by software; use other abuse controls in a real application.</p>
+    </section>
+    <section class="form-panel" aria-labelledby="form-title">
+      <h2 id="form-title">Leave a message</h2>
+      <form id="message-form">
+        <label for="message">Your message</label>
+        <textarea id="message" name="message" rows="3" maxlength="2000" required placeholder="What would you like to say?"></textarea>
+        <label for="challenge-type">Challenge</label>
+        <select id="challenge-type">
+          <option value="text">Text image</option>
+          <option value="math">Text-based arithmetic</option>
+          <option value="image-select">Image selection</option>
+          <option value="slider">Slider puzzle</option>
+          <option value="rotate">Rotate an arrow</option>
+          <option value="odd-one-out">Odd one out</option>
+          <option value="drag-drop">Group shapes</option>
+        </select>
+        <div id="captcha"></div>
+        <button id="send" class="primary" type="submit" disabled>Send message</button>
+        <p id="result" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>
+      <noscript>This demo needs JavaScript. Enable JavaScript to load a challenge.</noscript>
+    </section>
+  </main>
+  <footer>Self-hosted challenges. One-use answers. No third-party requests.</footer>
+</body>
+</html>
