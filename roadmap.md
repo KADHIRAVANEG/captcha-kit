@@ -94,6 +94,8 @@ Run a small initial human usability study in M1 before significant visual redesi
 
 M1-01 is specified in [protocol 1.0.0](./docs/evaluation/protocol.md) and its [fixed plan](./docs/evaluation/plan.v1.json). M1-02 has a [local isolated harness](./docs/evaluation/harness.md); M1-03 has [versioned baseline bundles](./benchmarks/solvers/README.md). Full M1-04 evaluation has not run.
 
+A [network-aware protocol proposal](./docs/evaluation/network-layer-proposal.md) is a separate future experiment. It does not revise the registered M1-04 plan or combine network effects with local solver difficulty.
+
 - **M1-01 — Define the evaluation protocol.** Specify attacker access, request/retry budget, challenge configuration, hardware, sample sizes, confidence reporting, and allowed claims before tuning. Separate protocol failures, guess success, automated solving, and legitimate-user friction.
 - **M1-02 — Build a local benchmark harness.** Generate fresh synthetic challenges and expose only public payloads to isolated solver processes. The scoring harness may hold private answers; solvers must not import the store, server internals, or scoring oracle. Keep development examples separate from a fresh evaluation set. Store configurations, solver versions, and results so experiments are repeatable.
 - **M1-03 — Implement baseline solvers.** Cover random guessing, public-payload arithmetic parsing, text OCR, shape/color classification for selection/grouping/odd-one-out, notch detection for sliders, and orientation detection for rotation. Start with simple local techniques. External model evaluation is optional, with an explicit cost/data decision first.
