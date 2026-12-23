@@ -92,7 +92,7 @@ Run a small initial human usability study in M1 before significant visual redesi
 
 **Purpose:** learn which parts provide practical value and which are straightforward demonstrations.
 
-M1-01 is specified in [protocol 1.0.0](./docs/evaluation/protocol.md) and its [fixed plan](./docs/evaluation/plan.v1.json). M1-02 has a [local isolated harness](./docs/evaluation/harness.md); M1-03 has [versioned baseline bundles](./benchmarks/solvers/README.md). Full M1-04 evaluation has not run.
+M1-01 is specified in [protocol 1.0.0](./docs/evaluation/protocol.md) and its [fixed plan](./docs/evaluation/plan.v1.json). M1-02 has a [local isolated harness](./docs/evaluation/harness.md); M1-03 has [versioned baseline bundles](./benchmarks/solvers/README.md). M1-04 is in progress: the [random-family result](./docs/evaluation/results/README.md) is complete, while the task-baseline run remains active.
 
 A [network-aware protocol proposal](./docs/evaluation/network-layer-proposal.md) is a separate future experiment. It does not revise the registered M1-04 plan or combine network effects with local solver difficulty.
 

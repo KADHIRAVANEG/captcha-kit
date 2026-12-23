@@ -59,7 +59,8 @@ Owner: KADHIRAVANEG (maintainer); specification/evidence: Codex. Independent hum
 | M1-01 | Done | [Protocol 1.0.0](./docs/evaluation/protocol.md), [fixed JSON plan](./docs/evaluation/plan.v1.json), and [configuration/count review](./docs/evaluation/m1-01-review.md) |
 | M1-02 | Done locally | [Harness guide](./docs/evaluation/harness.md) and [review evidence](./docs/evaluation/m1-02-review.md): isolation probes, broker controls, 70-slot smoke; CI verification pending |
 | M1-03 | Done locally | [Versioned bundles](./benchmarks/solvers/README.md) and [review](./docs/evaluation/m1-03-review.md); hosted CI verification pending |
-| M1-04 through M1-06 | Not started | Full evaluation, consented human study, and positioning remain future work |
+| M1-04 | In progress | [Random-family result](./docs/evaluation/results/README.md) completed and audited; task-baseline run remains active |
+| M1-05 through M1-06 | Not started | Consented human study and positioning remain future work |
 
 **M1 gate:** results guide investment. An easily solved challenge may remain a labeled demo; no module count or test count proves protection.
 

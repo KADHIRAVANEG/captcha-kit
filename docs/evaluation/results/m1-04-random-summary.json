@@ -1,0 +1,27 @@
+{
+  "accountingComplete": true,
+  "schemaVersion": 1,
+  "runId": "df2a4190-00ab-419b-8ed9-7805d51279f0",
+  "mode": "evaluation",
+  "protocolComplete": true,
+  "complete": true,
+  "planned": 7000,
+  "started": 7000,
+  "attempted": 7000,
+  "finalized": 7000,
+  "counts": {
+    "accepted": 249,
+    "rejected": 6751,
+    "timeout": 0,
+    "solver_error": 0,
+    "abstained": 0,
+    "rate_limited": 0,
+    "expired": 0,
+    "infrastructure_error": 0,
+    "not_run": 0
+  },
+  "manifestHash": "4ddc0990788102644c02128076f76ea382c6666edd59055049e493b90c5ec7a8",
+  "eventsHash": "cc0bb168eb0a7abca2802a2af1dd6861faf8bebe392bcbbf1b949ad40c0ecdd0",
+  "stageCpuSeconds": 28.304035,
+  "stageWallSeconds": 31.940618438
+}

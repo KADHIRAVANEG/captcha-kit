@@ -11,4 +11,6 @@ Run these sequentially on the same host. The command registers a manifest and sc
 
 Do not restart a partial run against the same live tokens. Preserve its directory; `node benchmarks/cli.mjs recover --out DIR` seals a crashed run as incomplete. New attempts need a new registered run and fresh cases. Artifacts contain safe hashes, outcome metadata, and timing; do not publish local files without checking their contents. In particular, the manifest and result schemas forbid raw answers, tokens, cookies, and request bodies.
 
+Before publishing a finished family, run `node benchmarks/audit.mjs DIR`. The audit checks the manifest registration hash, event journal hash, protocol and bundle inventories, all scheduled IDs and outcome counts, controls, and completeness flag. A failed audit means the run needs investigation; do not present it as completed evidence.
+
 The complete two-family campaign can take hours because the protocol preserves the 60-hit-per-minute application limiter and honors `Retry-After` in each episode. The stage caps are 24 CPU hours each, 48 hours for single-case wall time, and 24 hours for whole-form wall time. An exceeded cap is an incomplete result, not a smaller successful sample. The project remains toolkit-first until M1-04 and the separate M1-05 human study support a positioning decision.
