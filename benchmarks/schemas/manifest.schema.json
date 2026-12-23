@@ -11,7 +11,7 @@
       "minLength": 1
     },
     "mode": {
-      "const": "smoke"
+      "enum": ["smoke", "evaluation"]
     },
     "createdAt": {
       "type": "string",

@@ -11,10 +11,10 @@
       "minLength": 1
     },
     "mode": {
-      "const": "smoke"
+      "enum": ["smoke", "evaluation"]
     },
     "protocolComplete": {
-      "const": false
+      "type": "boolean"
     },
     "complete": {
       "type": "boolean"

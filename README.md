@@ -19,6 +19,7 @@ Click the preview to watch the real, captioned demonstration.
 - [Evaluation protocol](./docs/evaluation/protocol.md)
 - [Local evaluation harness and smoke test](./docs/evaluation/harness.md)
 - [Frozen baseline solvers](./benchmarks/solvers/README.md)
+- [Run the registered evaluation](./docs/evaluation/running.md)
 - [Documentation index](./docs/README.md)
 - [Challenge API and answer formats](./docs/api.md)
 - [Integrate a protected action](./docs/integration.md)

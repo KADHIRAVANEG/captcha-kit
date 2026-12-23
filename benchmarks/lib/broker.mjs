@@ -94,6 +94,7 @@ export async function scoreEpisode({ ledger, slot, scenario, startingType, worke
       else assert.equal(action.type, startingType, "policy_violation");
     }
     if (!cookies.has(jar)) cookies.set(jar, "");
+    row.cookieJars = cookies.size;
     const remaining = deadline - performance.now();
     assert.ok(remaining > 0, "episode_deadline");
     const before = performance.now();
@@ -111,6 +112,7 @@ export async function scoreEpisode({ ledger, slot, scenario, startingType, worke
     if (generate) row.generationSeconds += seconds; else row.validationSeconds += seconds;
     if (response.headers["set-cookie"]) cookies.set(jar, response.headers["set-cookie"].split(";")[0]);
     if (generate && response.status === 200) {
+      row.payloadBytes += Buffer.byteLength(JSON.stringify(response.body));
       assert.equal(response.body.type, action.type, "invalid_public_payload");
       issued.set(response.body.token, action.type);
       row.finalType = action.type;

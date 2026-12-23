@@ -36,6 +36,8 @@
     "startedAt": { "type": ["string", "null"] },
     "endedAt": { "type": ["string", "null"] },
     "httpStatuses": { "type": "array", "items": { "type": "integer", "minimum": 100 } },
+    "payloadBytes": { "type": "integer", "minimum": 0 },
+    "cookieJars": { "type": "integer", "minimum": 0 },
     "metrics": {
       "type": "object",
       "additionalProperties": false,
@@ -162,6 +164,8 @@
     "startedAt",
     "endedAt",
     "httpStatuses",
+    "payloadBytes",
+    "cookieJars",
     "metrics",
     "elapsedSeconds",
     "generationSeconds",

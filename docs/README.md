@@ -9,6 +9,7 @@ Start with the [local demo](../examples/demo/README.md) to run all seven challen
 | [Evaluation harness](./evaluation/harness.md) | M1-02 Docker requirements, smoke commands, solver contract, isolation, and result records |
 | [M1-02 harness review](./evaluation/m1-02-review.md) | Local smoke and automated test evidence, remaining evaluation work |
 | [M1-03 solver review](./evaluation/m1-03-review.md) | Frozen random and task baselines for all seven challenge types |
+| [Run M1-04 evaluation](./evaluation/running.md) | Clean-checkout commands, registered counts, recovery, and reporting limits |
 | [M0 baseline evidence](./evidence/m0-baseline.md) | Tested commit, green CI, strict Redis coverage, clean checkout, and limitations |
 | [Scope decision](./decisions/0001-toolkit-scope.md) | Toolkit-first scope, supported boundaries, responsibilities, and non-goals |
 | [Roadmap](../roadmap.md) | Product scope, milestones, evidence, and 1.0 completion gates |

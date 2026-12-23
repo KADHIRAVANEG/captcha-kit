@@ -35,7 +35,7 @@ export function blankResult(runId, caseId) {
   return { schemaVersion: 1, runId, caseId, outcome: "not_run", started: false, attempted: false,
     startedAt: null, endedAt: null, httpStatuses: [],
     metrics: { cpuSeconds: 0, wallSeconds: 0, peakBytes: 0, metricsComplete: true }, elapsedSeconds: 0,
-    generationSeconds: 0, validationSeconds: 0, generations: 0, submissions: 0, apiRequests: 0,
+    generationSeconds: 0, validationSeconds: 0, payloadBytes: 0, cookieJars: 0, generations: 0, submissions: 0, apiRequests: 0,
     rateLimited: 0, waitSeconds: 0, actions: 0, firstAttemptAccepted: false, finalType: null, reason: null };
 }
 export class Ledger {
@@ -122,8 +122,12 @@ export class Ledger {
     const rows = [...this.results.values()];
     const counts = Object.fromEntries(outcomes.map(outcome => [outcome, rows.filter(row => row.outcome === outcome).length]));
     const accountingComplete = Number.isFinite(cpuSeconds) && Number.isFinite(wallSeconds);
-    const summary = { accountingComplete, schemaVersion: 1, runId: this.manifest.runId, mode: "smoke", protocolComplete: false,
-      complete: accountingComplete && !counts.not_run && !counts.infrastructure_error && rows.every(row => row.metrics.metricsComplete),
+    const complete = accountingComplete && !counts.not_run && !counts.infrastructure_error && rows.every(row => row.metrics.metricsComplete);
+    const summary = { accountingComplete, schemaVersion: 1, runId: this.manifest.runId, mode: this.manifest.mode,
+      protocolComplete: this.manifest.mode === "evaluation" && complete && !this.manifest.sourceDirty &&
+        this.manifest.schedule.filter(slot => slot.stage === "single").length === 7000 &&
+        this.manifest.schedule.filter(slot => slot.stage === "whole").length === (this.manifest.solverFamily === "task-baseline" ? 5600 : 0),
+      complete,
       planned: this.schedule.size, started: rows.filter(row => row.started).length, attempted: rows.filter(row => row.attempted).length,
       finalized: rows.filter(row => row.started).length, counts, manifestHash: this.manifestHash,
       eventsHash: sha256(readFileSync(this.events)), stageCpuSeconds: cpuSeconds, stageWallSeconds: wallSeconds };

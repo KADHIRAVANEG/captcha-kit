@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { performance } from "node:perf_hooks";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
 import { cpus, totalmem, release } from "node:os";
@@ -12,6 +13,7 @@ import { StageBudget } from "./budget.mjs";
 import { challengeFor, integrityControls, warmSingle, scoreSingle } from "./challenges.mjs";
 import { httpControls, memoryContext, scoreEpisode } from "./broker.mjs";
 import { RedisService, REDIS_IMAGE } from "./redis-service.mjs";
+import { writeEvaluationReport } from "./report.mjs";
 
 export function scheduleSmoke(plan, { stage = "all", cases = 1, configurationIds = null, scenarios = null, backends = null, seed = "m1-02-smoke-v1" } = {}) {
   assert.ok(Number.isSafeInteger(cases) && cases >= 1 && cases <= 10, "Smoke accepts 1–10 slots per group");
@@ -32,10 +34,33 @@ export function scheduleSmoke(plan, { stage = "all", cases = 1, configurationIds
   const groups = [...new Set(slots.map(slot => slot.group))].sort((a, b) => sha256(seed + a).localeCompare(sha256(seed + b)));
   return ["single", "whole"].flatMap(stageName => groups.filter(group => group.startsWith(stageName + ":")).flatMap(group => slots.filter(slot => slot.group === group)));
 }
+export function scheduleEvaluation(plan, seed, family = "task-baseline") {
+  assert.ok(typeof seed === "string" && seed.length >= 8, "Evaluation requires a recorded schedule seed");
+  const slots = [];
+  for (const config of plan.configurations) for (let index = 0; index < plan.single_challenge.cases_per_configuration_per_family; index++)
+    slots.push({ id: randomUUID(), group: "single:" + config.id, stage: "single", configuration: config.id,
+      scenario: null, backend: null, index });
+  for (const backend of family === "task-baseline" ? plan.whole_form.backends : []) for (const scenario of plan.whole_form.scenarios)
+    for (const type of scenario.starting_types) for (let index = 0; index < scenario.episodes_per_starting_type; index++)
+      slots.push({ id: randomUUID(), group: ["whole", backend, scenario.id, type].join(":"), stage: "whole",
+        configuration: type + ".default", scenario: scenario.id, backend, index });
+  assert.equal(slots.filter(slot => slot.stage === "single").length, 7000, "Protocol single schedule changed");
+  assert.equal(slots.filter(slot => slot.stage === "whole").length, family === "task-baseline" ? 5600 : 0, "Protocol whole schedule changed");
+  const groups = [...new Set(slots.map(slot => slot.group))].sort((a, b) => sha256(seed + a).localeCompare(sha256(seed + b)));
+  return ["single", "whole"].flatMap(stage => groups.filter(group => group.startsWith(stage + ":"))
+    .flatMap(group => slots.filter(slot => slot.group === group)));
+}
 function git(args) { return execFileSync("git", args, { encoding: "utf8" }).trim(); }
-export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstain", image = DEFAULT_IMAGE, selection = {}, signal = null }) {
+export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstain", image = DEFAULT_IMAGE, selection = {}, signal = null, mode = "smoke" }) {
   const planBytes = readFileSync(new URL("../../docs/evaluation/plan.v1.json", import.meta.url));
   const plan = JSON.parse(planBytes);
+  assert.ok(["smoke", "evaluation"].includes(mode));
+  if (mode === "evaluation") {
+    assert.ok(["benchmarks/solvers/random", "benchmarks/solvers/task-v1"].includes(bundle), "Only frozen solver bundles may be evaluated");
+    assert.equal(git(["status", "--porcelain", "--untracked-files=all"]), "", "Evaluation requires a clean source tree");
+    assert.match(process.version, /^v24\./, "Evaluation host must use Node 24");
+    assert.equal(process.platform + "/" + process.arch, "linux/x64", "Evaluation requires Linux x86_64");
+  }
   const directoryPath = resolve(directory);
   mkdirSync(directoryPath, { recursive: false, mode: 0o700 });
   const snapshot = snapshotBundle(bundle, join(directoryPath, "bundle"));
@@ -47,13 +72,14 @@ export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstai
   const inventory = sourceInventory("benchmarks");
   const family = resolve(bundle) === resolve("benchmarks/solvers/random") ? "random" :
     resolve(bundle) === resolve("benchmarks/solvers/task-v1") ? "task-baseline" : "smoke-fixture";
-  const manifest = { harnessHash: inventory.sha256, solverFamily: family, solverVersion: snapshot.sha256, redisImage: REDIS_IMAGE, schemaVersion: 1, runId: randomUUID(), mode: "smoke", createdAt: new Date().toISOString(),
+  const seed = selection.seed ?? (mode === "evaluation" ? randomUUID() : "m1-02-smoke-v1");
+  const manifest = { harnessHash: inventory.sha256, solverFamily: family, solverVersion: snapshot.sha256, redisImage: REDIS_IMAGE, schemaVersion: 1, runId: randomUUID(), mode, createdAt: new Date().toISOString(),
     sourceCommit: git(["rev-parse", "HEAD"]), sourceDirty: !!git(["status", "--porcelain"]),
     sourceDiffHash: sha256(git(["diff", "HEAD"])), lockHash: sha256(readFileSync("package-lock.json")),
     protocolId: plan.protocol_id, protocolVersion: plan.version, protocolHash: sha256(planBytes), image: resolvedImage.id,
     runtimeHash, bundleHash: snapshot.sha256, hostNode: process.version, hostPlatform: process.platform + "/" + process.arch + "/" + release(),
-    cpuModel: cpus()[0].model, memoryBytes: totalmem(), seed: selection.seed ?? "m1-02-smoke-v1",
-    isolation: "local-linux-cgroup-v2-docker-no-network", schedule: scheduleSmoke(plan, selection), limits,
+    cpuModel: cpus()[0].model, memoryBytes: totalmem(), seed,
+    isolation: "local-linux-cgroup-v2-docker-no-network", schedule: mode === "evaluation" ? scheduleEvaluation(plan, seed, family) : scheduleSmoke(plan, selection), limits,
     stageCaps: { singleCpuSeconds: plan.single_challenge.max_stage_cpu_hours * 3600, singleWallSeconds: plan.single_challenge.max_stage_wall_hours * 3600,
       wholeCpuSeconds: plan.whole_form.max_stage_cpu_hours * 3600, wholeWallSeconds: plan.whole_form.max_stage_wall_hours * 3600 } };
   const ledger = new Ledger(directoryPath, manifest);
@@ -61,8 +87,6 @@ export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstai
   writeFileSync(join(directoryPath, "bundle-manifest.json"), JSON.stringify(snapshot, null, 2) + "\n", { flag: "wx", mode: 0o444 });
   const stages = {};
   let currentStage = null;
-  // Only smoke mode is exposed. Full evaluation additionally needs frozen production
-  // solvers, clean source, complete scheduling, study execution, and protocol conformance.
   const controls = [];
   let redis = null, aborted = false;
   try {
@@ -91,6 +115,7 @@ export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstai
         if (signal?.aborted) throw new Error("run_interrupted");
         await worker.start();
         controls.push({ group, startup: worker.startup, isolation: worker.policy });
+        const warmupStart = worker.measure(), warmupWall = performance.now();
         if (first.stage === "single") await warmSingle(worker, configuration, plan.solver_budget.warmup_cases_per_configuration);
         else {
           // Prime only model/transport code using unscored private-namespace payloads;
@@ -110,6 +135,9 @@ export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstai
             context = await redis.campaign(plan.whole_form.limiter);
           }
         }
+        const warmupEnd = worker.measure();
+        controls.push({ group, warmup: { cases: plan.solver_budget.warmup_cases_per_configuration,
+          cpuSeconds: warmupEnd.cpuSeconds - warmupStart.cpuSeconds, wallSeconds: (performance.now() - warmupWall) / 1000 } });
         for (const slot of slots) {
           if (signal?.aborted || stage.exceeded()) { aborted = true; break; }
           const row = first.stage === "single" ? await scoreSingle({ ledger, slot, configuration, worker, stage }) :
@@ -138,8 +166,9 @@ export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstai
   const summary = ledger.finalize({ cpuSeconds: single.cpuSeconds + whole.cpuSeconds, wallSeconds: single.wallSeconds + whole.wallSeconds });
   // Documents are generated from sanitized records only. No rates/efficacy claims
   // are computed from the abstaining transport fixture.
-  writeFileSync(join(directoryPath, "report.md"), "# Harness smoke report\n\n" +
-    "Mode: smoke. Protocol evaluation complete: false. This is not bot-resistance evidence.\n\n" +
+  if (mode === "evaluation") writeEvaluationReport(directoryPath, manifest, summary);
+  else writeFileSync(join(directoryPath, "report.md"), "# Harness " + mode + " report\n\n" +
+    "Mode: " + mode + ". Protocol evaluation complete: " + summary.protocolComplete + ".\n\n" +
     "Scheduled slots: " + summary.planned + "; finalized starts: " + summary.finalized + ".\n\n" +
     "Outcomes: " + JSON.stringify(summary.counts) + ".\n\n" +
     "Transport/ledger complete: " + summary.complete + ".\n", { flag: "wx", mode: 0o600 });

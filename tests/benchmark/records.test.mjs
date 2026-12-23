@@ -4,9 +4,10 @@ import { appendFileSync, chmodSync, readFileSync, readdirSync, symlinkSync, writ
 import { join } from "node:path";
 import { Ledger, blankResult, validateRecord } from "../../benchmarks/lib/records.mjs";
 import { snapshotBundle } from "../../benchmarks/lib/assets.mjs";
-import { scheduleSmoke } from "../../benchmarks/lib/runner.mjs";
+import { scheduleSmoke, scheduleEvaluation } from "../../benchmarks/lib/runner.mjs";
 import { wilson, quantile } from "../../benchmarks/lib/statistics.mjs";
-import { ledgerFor, scratch, plan } from "./helpers.mjs";
+import { writeEvaluationReport } from "../../benchmarks/lib/report.mjs";
+import { ledgerFor, manifest, scratch, plan } from "./helpers.mjs";
 
 test("all scheduled IDs receive exactly one result, with explicit unstarted slots", () => {
   const ledger = ledgerFor(3);
@@ -79,6 +80,20 @@ test("smoke schedule has all 14 configurations and 56 flow slots; no full-evalua
   assert.throws(() => scheduleSmoke(plan, { cases: 0 }));
 });
 
+test("full schedule follows the frozen family counts and keeps campaigns contiguous", () => {
+  const random = scheduleEvaluation(plan, "fixed-seed", "random");
+  const task = scheduleEvaluation(plan, "fixed-seed", "task-baseline");
+  assert.equal(random.length, 7000);
+  assert.equal(task.length, 12600);
+  assert.equal(task.filter(slot => slot.stage === "whole").length, 5600);
+  assert.equal(new Set(task.map(slot => slot.id)).size, task.length);
+  for (const group of new Set(task.map(slot => slot.group))) {
+    const rows = task.filter(slot => slot.group === group);
+    assert.equal(rows.length, group.startsWith("single:") ? 500 : 100);
+    assert.deepEqual(rows.map(slot => slot.index), rows.map((_, index) => index));
+  }
+});
+
 test("Wilson boundaries and nearest-rank quantiles match fixed reference cases", () => {
   assert.ok(Math.abs(wilson(0, 100).upper - 0.0369934982) < 1e-9);
   assert.ok(wilson(0, 100).lower < 1e-12);
@@ -88,4 +103,16 @@ test("Wilson boundaries and nearest-rank quantiles match fixed reference cases",
   assert.equal(quantile([3, 1, 2], 0.95), 3);
   assert.equal(quantile([3, 1, 2], 0.5), 2);
   assert.ok(readFileSync("docs/evaluation/protocol.md", "utf8").includes("Wilson"));
+});
+
+test("evaluation report marks partial cells incomplete without manufacturing an efficacy rate", () => {
+  const fixture = manifest(1);
+  fixture.schedule[0].group = "single:math.default";
+  const ledger = new Ledger(scratch(), { ...fixture, mode: "evaluation" });
+  const summary = ledger.finalize({ cpuSeconds: 0, wallSeconds: 0 });
+  writeFileSync(join(ledger.directory, "controls.json"), "[]");
+  writeEvaluationReport(ledger.directory, ledger.manifest, summary);
+  const report = readFileSync(join(ledger.directory, "report.md"), "utf8");
+  assert.match(report, /Incomplete cell; no efficacy rate or interval/);
+  assert.match(report, /Complete: false/);
 });

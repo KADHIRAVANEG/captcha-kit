@@ -52,6 +52,7 @@ export async function scoreSingle({ ledger, slot, configuration, worker, stage }
     const generated = performance.now();
     row.generations = 1;
     const payload = await challenge.generate();
+    row.payloadBytes = Buffer.byteLength(JSON.stringify(payload));
     token = payload.token;
     row.generationSeconds = (performance.now() - generated) / 1000;
     const result = await worker.call("solve", { payload, configuration: configuration.id }, stage.remaining());
