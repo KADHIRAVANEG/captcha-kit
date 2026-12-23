@@ -16,6 +16,8 @@ Click the preview to watch the real, captioned demonstration.
 
 - [Project roadmap and completion gates](./roadmap.md)
 - [Actionable TODO checklist](./toso.md)
+- [Evaluation protocol](./docs/evaluation/protocol.md)
+- [Local evaluation harness and smoke test](./docs/evaluation/harness.md)
 - [Documentation index](./docs/README.md)
 - [Challenge API and answer formats](./docs/api.md)
 - [Integrate a protected action](./docs/integration.md)

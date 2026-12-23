@@ -1,0 +1,179 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outcome": {
+      "enum": [
+        "accepted",
+        "rejected",
+        "timeout",
+        "solver_error",
+        "abstained",
+        "rate_limited",
+        "expired",
+        "infrastructure_error",
+        "not_run"
+      ]
+    },
+    "started": {
+      "type": "boolean"
+    },
+    "attempted": {
+      "type": "boolean"
+    },
+    "startedAt": { "type": ["string", "null"] },
+    "endedAt": { "type": ["string", "null"] },
+    "httpStatuses": { "type": "array", "items": { "type": "integer", "minimum": 100 } },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpuSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wallSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "peakBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metricsComplete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cpuSeconds",
+        "wallSeconds",
+        "peakBytes",
+        "metricsComplete"
+      ]
+    },
+    "elapsedSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "generationSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "validationSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "generations": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "submissions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "apiRequests": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rateLimited": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "waitSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "actions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "firstAttemptAccepted": {
+      "type": "boolean"
+    },
+    "finalType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "math",
+        "text",
+        "slider",
+        "rotate",
+        "image-select",
+        "odd-one-out",
+        "drag-drop",
+        null
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "interrupted",
+        "scoring_failed",
+        "stage_cap",
+        "episode_deadline",
+        "duplicate_action",
+        "invalid_answer_shape",
+        "policy_or_request_limit",
+        "broker_integrity_or_transport",
+        "transport_after_action",
+        "worker_unavailable",
+        "solver_exception",
+        "wall_limit",
+        "cpu_limit",
+        "memory_limit",
+        "resource_counters_lost",
+        "output_limit",
+        "stderr_limit",
+        "invalid_json",
+        "unsolicited_output",
+        "invalid_envelope",
+        "worker_exit",
+        "worker_pipe",
+        "docker_start",
+        "run_interrupted"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "runId",
+    "caseId",
+    "outcome",
+    "started",
+    "attempted",
+    "startedAt",
+    "endedAt",
+    "httpStatuses",
+    "metrics",
+    "elapsedSeconds",
+    "generationSeconds",
+    "validationSeconds",
+    "generations",
+    "submissions",
+    "apiRequests",
+    "rateLimited",
+    "waitSeconds",
+    "actions",
+    "firstAttemptAccepted",
+    "finalType",
+    "reason"
+  ]
+}

@@ -92,6 +92,8 @@ Run a small initial human usability study in M1 before significant visual redesi
 
 **Purpose:** learn which parts provide practical value and which are straightforward demonstrations.
 
+M1-01 is specified in [protocol 1.0.0](./docs/evaluation/protocol.md) and its [fixed plan](./docs/evaluation/plan.v1.json). M1-02 has a [local isolated harness](./docs/evaluation/harness.md) with [smoke evidence](./docs/evaluation/m1-02-review.md). Evaluation has not run; M1-03 solvers are next.
+
 - **M1-01 — Define the evaluation protocol.** Specify attacker access, request/retry budget, challenge configuration, hardware, sample sizes, confidence reporting, and allowed claims before tuning. Separate protocol failures, guess success, automated solving, and legitimate-user friction.
 - **M1-02 — Build a local benchmark harness.** Generate fresh synthetic challenges and expose only public payloads to isolated solver processes. The scoring harness may hold private answers; solvers must not import the store, server internals, or scoring oracle. Keep development examples separate from a fresh evaluation set. Store configurations, solver versions, and results so experiments are repeatable.
 - **M1-03 — Implement baseline solvers.** Cover random guessing, public-payload arithmetic parsing, text OCR, shape/color classification for selection/grouping/odd-one-out, notch detection for sliders, and orientation detection for rotation. Start with simple local techniques. External model evaluation is optional, with an explicit cost/data decision first.
@@ -99,7 +101,7 @@ Run a small initial human usability study in M1 before significant visual redesi
 - **M1-05 — Run an initial human study.** Use at least 10 consenting participants as a formative study, including keyboard and assistive-technology users where possible. Report sample limitations. Measure completion, abandonment, solve time, retries, and access barriers; do not present a small convenience sample as a population estimate.
 - **M1-06 — Make the positioning decision.** Publish per-module results and decide which modules are demos, experimental friction, or candidates for a protection experiment. Set an explicit numerical pilot effectiveness target if pursuing protection. Easy solving is a result to disclose, not a reason to hide the benchmark.
 
-**Suggested evidence location:** `benchmarks/` for harnesses/configurations and `docs/evaluation/` for reports; these paths are planned, not implemented commands.
+**Evidence location:** `benchmarks/` contains the M1-02 harness; `docs/evaluation/` contains the protocol, harness guide, and reviews. M1-04 results remain future work.
 
 **Exit gate:** every implemented type has an automated result, human usability findings exist, fallback weaknesses are measured, and the chosen positioning is recorded. No broad bot-resistance claim is allowed by this phase alone.
 

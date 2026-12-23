@@ -4,6 +4,10 @@ Start with the [local demo](../examples/demo/README.md) to run all seven challen
 
 | Guide | What it covers |
 |---|---|
+| [Evaluation protocol](./evaluation/protocol.md) | Fixed M1 experiments, budgets, profiles, counts, statistics, human-study plan, and permitted claims |
+| [M1-01 protocol review](./evaluation/m1-01-review.md) | Plan hash, configuration validation, sample totals, and remaining implementation work |
+| [Evaluation harness](./evaluation/harness.md) | M1-02 Docker requirements, smoke commands, solver contract, isolation, and result records |
+| [M1-02 harness review](./evaluation/m1-02-review.md) | Local smoke and automated test evidence, remaining evaluation work |
 | [M0 baseline evidence](./evidence/m0-baseline.md) | Tested commit, green CI, strict Redis coverage, clean checkout, and limitations |
 | [Scope decision](./decisions/0001-toolkit-scope.md) | Toolkit-first scope, supported boundaries, responsibilities, and non-goals |
 | [Roadmap](../roadmap.md) | Product scope, milestones, evidence, and 1.0 completion gates |

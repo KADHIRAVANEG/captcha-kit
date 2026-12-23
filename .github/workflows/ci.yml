@@ -50,3 +50,22 @@ jobs:
         with:
           name: browser-failures
           path: test-results/
+  benchmark-harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: docker pull node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+      - run: docker pull redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+      - run: npm run test:bench
+      - run: npm run bench:smoke -- --out artifacts/benchmarks/ci-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-harness-evidence
+          path: artifacts/benchmarks/ci-smoke/
