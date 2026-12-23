@@ -1,0 +1,97 @@
+{
+  "math.default": {
+    "ttlMs": 300000,
+    "maxOperand": 10,
+    "operators": [
+      "+",
+      "-"
+    ]
+  },
+  "math.variant": {
+    "ttlMs": 300000,
+    "maxOperand": 20,
+    "operators": [
+      "+",
+      "-",
+      "*"
+    ]
+  },
+  "text.default": {
+    "ttlMs": 300000,
+    "length": 6,
+    "charset": "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+    "width": 200,
+    "height": 70
+  },
+  "text.variant": {
+    "ttlMs": 300000,
+    "length": 8,
+    "charset": "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+    "width": 260,
+    "height": 90
+  },
+  "slider.default": {
+    "ttlMs": 300000,
+    "width": 300,
+    "height": 150,
+    "pieceSize": 40,
+    "toleranceX": 6
+  },
+  "slider.variant": {
+    "ttlMs": 300000,
+    "width": 360,
+    "height": 180,
+    "pieceSize": 48,
+    "toleranceX": 6
+  },
+  "rotate.default": {
+    "ttlMs": 300000,
+    "size": 200,
+    "toleranceDeg": 8,
+    "minOffsetDeg": 60
+  },
+  "rotate.variant": {
+    "ttlMs": 300000,
+    "size": 240,
+    "toleranceDeg": 5,
+    "minOffsetDeg": 90
+  },
+  "image-select.default": {
+    "ttlMs": 300000,
+    "itemCount": 9,
+    "cellSize": 60,
+    "minMatches": 2,
+    "maxMatches": 7
+  },
+  "image-select.variant": {
+    "ttlMs": 300000,
+    "itemCount": 12,
+    "cellSize": 60,
+    "minMatches": 3,
+    "maxMatches": 8
+  },
+  "odd-one-out.default": {
+    "ttlMs": 300000,
+    "itemCount": 6,
+    "cellSize": 60,
+    "variant": "color"
+  },
+  "odd-one-out.variant": {
+    "ttlMs": 300000,
+    "itemCount": 8,
+    "cellSize": 60,
+    "variant": "shape"
+  },
+  "drag-drop.default": {
+    "ttlMs": 300000,
+    "itemCount": 6,
+    "zoneCount": 3,
+    "itemSize": 50
+  },
+  "drag-drop.variant": {
+    "ttlMs": 300000,
+    "itemCount": 8,
+    "zoneCount": 4,
+    "itemSize": 60
+  }
+}

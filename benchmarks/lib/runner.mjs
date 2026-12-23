@@ -45,7 +45,9 @@ export async function runSmoke({ directory, bundle = "benchmarks/fixtures/abstai
     memoryMiB: plan.environment.solver_memory_mib, maxInputBytes: plan.solver_budget.max_public_input_bytes,
     maxOutputBytes: plan.solver_budget.max_answer_output_bytes };
   const inventory = sourceInventory("benchmarks");
-  const manifest = { harnessHash: inventory.sha256, solverFamily: "smoke-transport", solverVersion: snapshot.sha256, redisImage: REDIS_IMAGE, schemaVersion: 1, runId: randomUUID(), mode: "smoke", createdAt: new Date().toISOString(),
+  const family = resolve(bundle) === resolve("benchmarks/solvers/random") ? "random" :
+    resolve(bundle) === resolve("benchmarks/solvers/task-v1") ? "task-baseline" : "smoke-fixture";
+  const manifest = { harnessHash: inventory.sha256, solverFamily: family, solverVersion: snapshot.sha256, redisImage: REDIS_IMAGE, schemaVersion: 1, runId: randomUUID(), mode: "smoke", createdAt: new Date().toISOString(),
     sourceCommit: git(["rev-parse", "HEAD"]), sourceDirty: !!git(["status", "--porcelain"]),
     sourceDiffHash: sha256(git(["diff", "HEAD"])), lockHash: sha256(readFileSync("package-lock.json")),
     protocolId: plan.protocol_id, protocolVersion: plan.version, protocolHash: sha256(planBytes), image: resolvedImage.id,

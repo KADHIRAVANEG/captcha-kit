@@ -45,7 +45,7 @@ Owner: KADHIRAVANEG (maintainer); implementation/evidence: Codex. Independent hu
 
 - [x] **M1-01** Write the evaluation protocol and permitted claims before tuning. **Done when:** attacker access, retries, budgets, configurations, sample sizes, and reporting rules are fixed.
 - [x] **M1-02** Build the isolated local solver/scoring harness. **Done when:** solvers receive only public payloads and results include reproducible configurations and fresh evaluation cases.
-- [ ] **M1-03** Add guessing, math parsing, OCR, shape/color, slider-notch, and rotation baselines. **Done when:** every implemented challenge has an executable baseline and solver version record.
+- [x] **M1-03** Add guessing, math parsing, OCR, shape/color, slider-notch, and rotation baselines. **Done when:** every implemented challenge has an executable baseline and solver version record.
 - [ ] **M1-04** Evaluate at least 1,000 fresh cases per type, including alternate/retry/session routes. **Done when:** success, time, cost, uncertainty, and cheapest complete-flow results are reported.
 - [ ] **M1-05** Run the initial human usability study. **Done when:** at least 10 participants' completion/time/retry findings and sample/accessibility limitations are recorded with consent.
 - [ ] **M1-06** Decide toolkit-only positioning or a measured protection experiment. **Done when:** each module is labeled and any protection target is declared before improvement.
@@ -58,7 +58,8 @@ Owner: KADHIRAVANEG (maintainer); specification/evidence: Codex. Independent hum
 |---|---|---|
 | M1-01 | Done | [Protocol 1.0.0](./docs/evaluation/protocol.md), [fixed JSON plan](./docs/evaluation/plan.v1.json), and [configuration/count review](./docs/evaluation/m1-01-review.md) |
 | M1-02 | Done locally | [Harness guide](./docs/evaluation/harness.md) and [review evidence](./docs/evaluation/m1-02-review.md): isolation probes, broker controls, 70-slot smoke; CI verification pending |
-| M1-03 through M1-06 | Not started | Solvers, evaluation, consented human study, and positioning remain future work |
+| M1-03 | Done locally | [Versioned bundles](./benchmarks/solvers/README.md) and [review](./docs/evaluation/m1-03-review.md); hosted CI verification pending |
+| M1-04 through M1-06 | Not started | Full evaluation, consented human study, and positioning remain future work |
 
 **M1 gate:** results guide investment. An easily solved challenge may remain a labeled demo; no module count or test count proves protection.
 
@@ -153,4 +154,4 @@ These ideas are outside the 1.0 completion criteria. Add a separate proposal and
 
 Before marking the project complete, link the scope decision, current CI, solver report, manual accessibility report, pilot/operations report, package checksums, published installation evidence, and maintenance policy. Record any deliberately excluded functionality and remaining limitations.
 
-The next actionable step is **M1-03**. M1-01 and M1-02 specify and exercise the local harness; they do not complete the M1 evaluation gate. The full rationale and release scorecard are in [roadmap.md](./roadmap.md).
+The next actionable step is **M1-04**. M1-01 through M1-03 specify the experiment, exercise the local harness, and freeze baseline solvers; they do not complete the M1 evaluation gate. The full rationale and release scorecard are in [roadmap.md](./roadmap.md).

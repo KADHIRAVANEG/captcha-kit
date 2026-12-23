@@ -92,7 +92,7 @@ Run a small initial human usability study in M1 before significant visual redesi
 
 **Purpose:** learn which parts provide practical value and which are straightforward demonstrations.
 
-M1-01 is specified in [protocol 1.0.0](./docs/evaluation/protocol.md) and its [fixed plan](./docs/evaluation/plan.v1.json). M1-02 has a [local isolated harness](./docs/evaluation/harness.md) with [smoke evidence](./docs/evaluation/m1-02-review.md). Evaluation has not run; M1-03 solvers are next.
+M1-01 is specified in [protocol 1.0.0](./docs/evaluation/protocol.md) and its [fixed plan](./docs/evaluation/plan.v1.json). M1-02 has a [local isolated harness](./docs/evaluation/harness.md); M1-03 has [versioned baseline bundles](./benchmarks/solvers/README.md). Full M1-04 evaluation has not run.
 
 - **M1-01 — Define the evaluation protocol.** Specify attacker access, request/retry budget, challenge configuration, hardware, sample sizes, confidence reporting, and allowed claims before tuning. Separate protocol failures, guess success, automated solving, and legitimate-user friction.
 - **M1-02 — Build a local benchmark harness.** Generate fresh synthetic challenges and expose only public payloads to isolated solver processes. The scoring harness may hold private answers; solvers must not import the store, server internals, or scoring oracle. Keep development examples separate from a fresh evaluation set. Store configurations, solver versions, and results so experiments are repeatable.

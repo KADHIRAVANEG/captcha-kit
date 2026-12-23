@@ -1,0 +1,8 @@
+{
+  "family": "task-baseline",
+  "version": "1.0.0",
+  "method": "arithmetic parser, fixed glyph-template OCR, pixel-mask shape and notch classification, arrow orientation",
+  "dependencies": "Node.js 24 standard library only at runtime",
+  "templateBuild": "benchmarks/tools/build-templates.mjs; sharp 0.35.5 at build time",
+  "externalCalls": 0
+}

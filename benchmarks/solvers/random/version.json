@@ -1,0 +1,7 @@
+{
+  "family": "random",
+  "version": "1.0.0",
+  "seed": "0x51a7c0de",
+  "method": "xorshift32 with fixed protocol candidate distributions",
+  "dependencies": "Node.js 24 standard library only"
+}
